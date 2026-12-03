@@ -10031,17 +10031,16 @@ const giocatoriPiuUltimiPosti =
             return ultimiPosti[nome] === massimoUltimiPosti;
         });
 
-/* PLURIVINCITORI */
+/* TRIVINCITORI */
 
-const plurivincitori = statistiche
+const trivincitori = statistiche
     .filter(function(giocatore) {
-        return giocatore.vittorie >= 2;
+        return giocatore.vittorie >= 3;
     })
     .sort(function(a, b) {
         return b.vittorie - a.vittorie ||
             a.nome.localeCompare(b.nome);
     });
-
 
         /* PIÙ PARTECIPAZIONI SENZA VITTORIE */
 
@@ -10492,19 +10491,19 @@ Miglior profitto senza vittorie
     <div class="record-icon">🏆</div>
 
     <div class="record-label">
-        Plurivincitori
+        Trivincitori
     </div>
 
     <div class="record-value">
-        ${plurivincitori.length
-            ? plurivincitori.map(function(giocatore) {
+        ${trivincitori.length
+            ? trivincitori.map(function(giocatore) {
                 return giocatore.nome;
             }).join(" · ")
             : "Nessuno"}
     </div>
 
     <div class="record-detail">
-        ${plurivincitori.map(function(giocatore) {
+        ${trivincitori.map(function(giocatore) {
             return giocatore.nome + ": " +
                 giocatore.vittorie + " vittorie";
         }).join(" · ")}
