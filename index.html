@@ -9784,22 +9784,6 @@ return {
             return elemento.montepremi === montepremiPiuAlto;
         });
 
-            /* ============================= */
-    /* TORNEO MENO AFFOLLATO */
-    /* ============================= */
-
-    const minimoPartecipanti =
-        Math.min(...datiTornei.map(function(torneo) {
-            return torneo.players.length;
-        }));
-
-
-    const torneiMenoAffollati =
-        datiTornei.filter(function(torneo) {
-            return torneo.players.length === minimoPartecipanti;
-        });
-
-
     /* ============================= */
     /* MIGLIOR PROFITTO IN UN SINGOLO TORNEO */
     /* ============================= */
@@ -10281,29 +10265,6 @@ ${formattaEuroInteroSenzaSegno(montepremiPiuAlto)}
                 </div>
 
             </div>
-
-                        <div class="record-box">
-
-                <div class="record-icon">👤</div>
-
-                <div class="record-label">
-                    Torneo meno affollato
-                </div>
-
-                <div class="record-value">
-                    ${torneiMenoAffollati
-                        .map(function(torneo) {
-                            return "Torneo " + torneo.n;
-                        })
-                        .join(" · ")}
-                </div>
-
-                <div class="record-detail">
-                    ${minimoPartecipanti} partecipanti
-                </div>
-
-            </div>
-
 
             <div class="record-box">
 
