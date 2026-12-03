@@ -12123,12 +12123,14 @@ function generaGraficoAndamento(nome) {
     });
 
 risultato.vittimaPreferita =
-    massimo > 0 && prime.length === 1 ? prime[0][0] : null;
+    massimo > 0 && prime.length <= 3
+        ? prime.map(function(v) {
+            return v[0];
+        }).join(", ")
+        : null;
 
 risultato.vittimaPreferitaCount =
-    risultato.vittimaPreferita
-        ? risultato.vittime[risultato.vittimaPreferita]
-        : 0;
+    risultato.vittimaPreferita ? massimo : 0;
 
 return risultato;
 }
