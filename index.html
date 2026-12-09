@@ -3815,6 +3815,42 @@ th[onclick]:hover {
     box-shadow: 0 8px 24px rgba(0,0,0,0.25);
 }
 
+    /* IMPOSTAZIONE MAZZO A 4 COLORI */
+
+.pc-impostazione-mazzo {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+}
+
+.pc-flag-mazzo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px;
+    border: 1px solid #484848;
+    border-radius: 9px;
+    background: #222;
+    color: #ddd;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pc-flag-mazzo input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #d5b66d;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .pc-impostazione-mazzo {
+        justify-content: center;
+    }
+}
+
 .pc-controlli {
     display: flex;
     align-items: center;
@@ -5401,8 +5437,20 @@ th[onclick]:hover {
             <span>Calcola le probabilità di vittoria, pareggio ed equity dei giocatori.</span>
         </div>
 
-        <div class="pc-pannello">
-            <div class="pc-controlli">
+<div class="pc-pannello">
+
+    <div class="pc-impostazione-mazzo">
+        <label class="pc-flag-mazzo" for="pc-mazzo-quattro-colori">
+            <input
+                type="checkbox"
+                id="pc-mazzo-quattro-colori"
+                checked
+            >
+            <span>Mazzo a 4 colori</span>
+        </label>
+    </div>
+
+    <div class="pc-controlli">
                 <label for="pc-numero-giocatori">Numero di giocatori</label>
                 <select id="pc-numero-giocatori">
                     <option value="2">2 giocatori</option>
@@ -14317,21 +14365,28 @@ const pc = {
     calcoloInCorso: false
 };
 
-    const pcEl = id => document.getElementById(id);
+const pcEl = id => document.getElementById(id);
 
-    const pcNumero = pcEl("pc-numero-giocatori");
-    const pcGiocatori = pcEl("pc-giocatori");
-    const pcComuni = pcEl("pc-comuni");
-    const pcMorte = pcEl("pc-morte");
-    const pcSelettore = pcEl("pc-selettore");
-    const pcMazzoEl = pcEl("pc-mazzo");
-    const pcMessaggio = pcEl("pc-messaggio");
-    const pcRisultati = pcEl("pc-risultati");
+const pcNumero = pcEl("pc-numero-giocatori");
+const pcGiocatori = pcEl("pc-giocatori");
+const pcComuni = pcEl("pc-comuni");
+const pcMorte = pcEl("pc-morte");
+const pcSelettore = pcEl("pc-selettore");
+const pcMazzoEl = pcEl("pc-mazzo");
+const pcMessaggio = pcEl("pc-messaggio");
+const pcRisultati = pcEl("pc-risultati");
+
+const pcMazzoQuattroColoriFlag = pcEl("pc-mazzo-quattro-colori");
+
+let pcUsaQuattroColori = pcMazzoQuattroColoriFlag
+    ? pcMazzoQuattroColoriFlag.checked
+    : true;
 
     if (
         !pcNumero || !pcGiocatori || !pcComuni ||
         !pcMorte || !pcSelettore || !pcMazzoEl ||
-        !pcMessaggio || !pcRisultati
+        !pcMessaggio || !pcRisultati ||
+        !pcMazzoQuattroColoriFlag
     ) {
         console.error("Calcolatore Poker League: elementi HTML mancanti.");
         return;
@@ -14345,11 +14400,34 @@ const pc = {
         return carta ? carta.testo + carta.seme : "＋";
     }
 
+function pcClasseColoreSeme(simbolo) {
+
+    // MODALITÀ A 4 COLORI
+    if (pcUsaQuattroColori) {
+        const seme = pcSemi.find(s => s.simbolo === simbolo);
+
+        return seme ? seme.classeColore : "";
+    }
+
+    // MODALITÀ CLASSICA A 2 COLORI
+    return (simbolo === "♥" || simbolo === "♦")
+        ? "rosso"
+        : "nero";
+}
+
+function pcClasseColoreCarta(carta) {
+    return carta
+        ? pcClasseColoreSeme(carta.seme)
+        : "";
+}
+    
 function pcClasseCarta(carta) {
     if (!carta) return "pc-slot vuoto";
 
-    return carta.classeColore
-        ? "pc-slot " + carta.classeColore
+    const colore = pcClasseColoreCarta(carta);
+
+    return colore
+        ? "pc-slot " + colore
         : "pc-slot";
 }
 
@@ -14555,8 +14633,10 @@ function pcApriSelettore() {
         bottone.innerHTML =
             `<span>${seme.simbolo}</span>${seme.nome}`;
 
-if (seme.classeColore) {
-    bottone.classList.add(seme.classeColore);
+const classeColore = pcClasseColoreSeme(seme.simbolo);
+
+if (classeColore) {
+    bottone.classList.add(classeColore);
 }
 
         bottone.addEventListener("click", () => {
@@ -14581,8 +14661,10 @@ if (seme.classeColore) {
         const bottone = document.createElement("button");
 
         bottone.type = "button";
-bottone.className = carta.classeColore
-    ? "pc-carta-mazzo " + carta.classeColore
+const classeColore = pcClasseColoreCarta(carta);
+
+bottone.className = classeColore
+    ? "pc-carta-mazzo " + classeColore
     : "pc-carta-mazzo";
 
         bottone.innerHTML = `
@@ -15187,7 +15269,7 @@ return "Il Board deve contenere 0, 3, 4 oppure 5 carte.";
                                     ${
                                         elemento.outs.length
                                             ? elemento.outs.map(carta => `
-<span class="pc-outs-carta ${carta.classeColore || "nero"}">
+<span class="pc-outs-carta ${pcClasseColoreCarta(carta) || "nero"}">
     <span class="pc-carta-valore">${carta.testo}</span>
     <span class="pc-carta-seme">${carta.seme}</span>
 </span>
@@ -15522,6 +15604,21 @@ function pcGeneraRiverCasuale() {
        ========================================= */
 
     pcNumero.addEventListener("change", pcCambiaNumero);
+
+    // CAMBIO MODALITÀ MAZZO: 2 COLORI / 4 COLORI
+
+pcMazzoQuattroColoriFlag.addEventListener("change", () => {
+
+    pcUsaQuattroColori = pcMazzoQuattroColoriFlag.checked;
+
+    // Aggiorna i colori delle carte già selezionate.
+    pcRenderGiocatori();
+    pcRenderCarte();
+
+    // Pulisce gli eventuali risultati precedenti.
+    pcMessaggio.textContent = "";
+    pcRisultati.innerHTML = "";
+});
 
     pcEl("pc-chiudi-selettore").addEventListener(
         "click",
