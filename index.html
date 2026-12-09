@@ -14420,6 +14420,24 @@ function pcClasseColoreCarta(carta) {
         ? pcClasseColoreSeme(carta.seme)
         : "";
 }
+
+    function pcAggiornaColoriOuts() {
+
+    const carteOuts = pcRisultati.querySelectorAll(
+        ".pc-outs-carta[data-seme]"
+    );
+
+    carteOuts.forEach(elemento => {
+
+        const classeColore = pcClasseColoreSeme(
+            elemento.dataset.seme
+        );
+
+        elemento.className =
+            "pc-outs-carta " + (classeColore || "nero");
+
+    });
+}
     
 function pcClasseCarta(carta) {
     if (!carta) return "pc-slot vuoto";
@@ -15269,7 +15287,7 @@ return "Il Board deve contenere 0, 3, 4 oppure 5 carte.";
                                     ${
                                         elemento.outs.length
                                             ? elemento.outs.map(carta => `
-<span class="pc-outs-carta ${pcClasseColoreCarta(carta) || "nero"}">
+<span class="pc-outs-carta ${pcClasseColoreCarta(carta) || "nero"}" data-seme="${carta.seme}">
     <span class="pc-carta-valore">${carta.testo}</span>
     <span class="pc-carta-seme">${carta.seme}</span>
 </span>
@@ -15605,7 +15623,7 @@ function pcGeneraRiverCasuale() {
 
     pcNumero.addEventListener("change", pcCambiaNumero);
 
-    // CAMBIO MODALITÀ MAZZO: 2 COLORI / 4 COLORI
+// CAMBIO MODALITÀ MAZZO: 2 COLORI / 4 COLORI
 
 pcMazzoQuattroColoriFlag.addEventListener("change", () => {
 
@@ -15615,9 +15633,9 @@ pcMazzoQuattroColoriFlag.addEventListener("change", () => {
     pcRenderGiocatori();
     pcRenderCarte();
 
-    // Pulisce gli eventuali risultati precedenti.
-    pcMessaggio.textContent = "";
-    pcRisultati.innerHTML = "";
+    // Aggiorna i colori degli outs senza perdere i risultati.
+    pcAggiornaColoriOuts();
+
 });
 
     pcEl("pc-chiudi-selettore").addEventListener(
