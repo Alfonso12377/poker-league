@@ -4465,6 +4465,22 @@ th[onclick]:hover {
     color: #171717;
 }
 
+    /* MAZZO A 4 COLORI - SOLO CALCOLATORE */
+
+.pc-slot.quadri,
+.pc-carta-mazzo.quadri,
+.pc-outs-carta.quadri,
+.pc-seme-tab.quadri {
+    color: #5078D0;
+}
+
+.pc-slot.fiori,
+.pc-carta-mazzo.fiori,
+.pc-outs-carta.fiori,
+.pc-seme-tab.fiori {
+    color: #48A66A;
+}
+
 .pc-outs-carta .pc-carta-valore {
     font-size: 21px;
     line-height: 1;
@@ -14255,12 +14271,12 @@ ${riga(
         )
     )].sort((a, b) => a.localeCompare(b, "it"));
 
-    const pcSemi = [
-        { simbolo: "♠", nome: "Picche", rosso: false },
-        { simbolo: "♥", nome: "Cuori", rosso: true },
-        { simbolo: "♦", nome: "Quadri", rosso: true },
-        { simbolo: "♣", nome: "Fiori", rosso: false }
-    ];
+const pcSemi = [
+    { simbolo: "♠", nome: "Picche", classeColore: "" },
+    { simbolo: "♥", nome: "Cuori", classeColore: "rosso" },
+    { simbolo: "♦", nome: "Quadri", classeColore: "quadri" },
+    { simbolo: "♣", nome: "Fiori", classeColore: "fiori" }
+];
 
     const pcValori = [
         { valore: 2, testo: "2" },
@@ -14282,13 +14298,13 @@ ${riga(
 
     pcSemi.forEach(seme => {
         pcValori.forEach(valore => {
-            pcMazzo.push({
-                id: valore.valore + "-" + seme.simbolo,
-                valore: valore.valore,
-                testo: valore.testo,
-                seme: seme.simbolo,
-                rosso: seme.rosso
-            });
+pcMazzo.push({
+    id: valore.valore + "-" + seme.simbolo,
+    valore: valore.valore,
+    testo: valore.testo,
+    seme: seme.simbolo,
+    classeColore: seme.classeColore
+});
         });
     });
 
@@ -14329,10 +14345,13 @@ const pc = {
         return carta ? carta.testo + carta.seme : "＋";
     }
 
-    function pcClasseCarta(carta) {
-        if (!carta) return "pc-slot vuoto";
-        return carta.rosso ? "pc-slot rosso" : "pc-slot";
-    }
+function pcClasseCarta(carta) {
+    if (!carta) return "pc-slot vuoto";
+
+    return carta.classeColore
+        ? "pc-slot " + carta.classeColore
+        : "pc-slot";
+}
 
 function pcCreaSlot(tipo, indice, posizione, carta) {
     const contenitore = document.createElement("div");
@@ -14536,9 +14555,9 @@ function pcApriSelettore() {
         bottone.innerHTML =
             `<span>${seme.simbolo}</span>${seme.nome}`;
 
-        if (seme.rosso) {
-            bottone.classList.add("rosso");
-        }
+if (seme.classeColore) {
+    bottone.classList.add(seme.classeColore);
+}
 
         bottone.addEventListener("click", () => {
             pc.semeSelezionato = seme.simbolo;
@@ -14562,9 +14581,9 @@ function pcApriSelettore() {
         const bottone = document.createElement("button");
 
         bottone.type = "button";
-        bottone.className = carta.rosso
-            ? "pc-carta-mazzo rosso"
-            : "pc-carta-mazzo";
+bottone.className = carta.classeColore
+    ? "pc-carta-mazzo " + carta.classeColore
+    : "pc-carta-mazzo";
 
         bottone.innerHTML = `
             <span class="pc-carta-valore">${carta.testo}</span>
@@ -15168,7 +15187,7 @@ return "Il Board deve contenere 0, 3, 4 oppure 5 carte.";
                                     ${
                                         elemento.outs.length
                                             ? elemento.outs.map(carta => `
-<span class="pc-outs-carta ${carta.rosso ? "rosso" : "nero"}">
+<span class="pc-outs-carta ${carta.classeColore || "nero"}">
     <span class="pc-carta-valore">${carta.testo}</span>
     <span class="pc-carta-seme">${carta.seme}</span>
 </span>
