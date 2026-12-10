@@ -3039,10 +3039,70 @@ th[onclick]:hover {
 }
 
 .kill-log-eliminatore {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
     color: #eee;
     font-weight: bold;
     text-align: right;
+}
+
+.kill-log-eliminatore-nome {
+    min-width: 0;
     overflow-wrap: anywhere;
+    text-align: right;
+}
+
+/* Macchia di sangue per le kill successive alla prima */
+.kill-log-multi-kill {
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    color: #fff;
+    font-size: 7px;
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+}
+
+.kill-log-multi-kill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 30% 23%, #ed6267 0 10%, transparent 12%),
+        radial-gradient(circle at 77% 33%, #bd1d25 0 12%, transparent 14%),
+        linear-gradient(145deg, #b51d25 0%, #8d1018 55%, #65070d 100%);
+    clip-path: polygon(
+        47% 0%, 58% 10%, 75% 4%, 79% 20%, 98% 30%,
+        86% 45%, 100% 57%, 78% 68%, 75% 84%, 59% 77%,
+        51% 100%, 42% 81%, 24% 93%, 22% 72%, 3% 65%,
+        17% 49%, 4% 34%, 24% 26%, 29% 10%, 42% 15%
+    );
+    filter: drop-shadow(0 0 2px rgba(170, 20, 28, .65));
+}
+
+.kill-log-multi-kill::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    width: 2.5px;
+    height: 7px;
+    transform: translateX(-50%);
+    z-index: -1;
+    background: linear-gradient(to bottom, #8f1118, #65070d);
+    border-radius: 0 0 3px 3px;
+    box-shadow:
+        -3px 2px 0 -1px #8f1118,
+        3px 3px 0 -1px #8f1118;
 }
 
 .kill-log-freccia {
@@ -13687,12 +13747,23 @@ function mostraTorneoDettaglio(numero) {
                         `;
                     }
 
+                    const conteggioKillPerGiocatore = {};
+
                     return `
                         <div class="kill-log">
                             <h3>Kill Log</h3>
 
                             <div class="kill-log-list">
                                 ${datiKillLog.eliminazioni.map(function(kill, indice) {
+                                    const numeroKillGiocatore =
+                                        (conteggioKillPerGiocatore[kill.eliminatore] || 0) + 1;
+
+                                    conteggioKillPerGiocatore[kill.eliminatore] = numeroKillGiocatore;
+
+                                    const indicatoreMultiKill = numeroKillGiocatore > 1
+                                        ? `<span class="kill-log-multi-kill">${numeroKillGiocatore}</span>`
+                                        : "";
+
                                     return `
                                         <div class="kill-log-riga">
                                             <span class="kill-log-numero">${String(indice + 1).padStart(2, "0")}</span>
