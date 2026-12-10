@@ -1601,6 +1601,45 @@ html {
         background: #303030;
     }
 
+    /* POPUP ELENCO TORNEI VINTI */
+
+.popup-vittorie-box {
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.popup-vittorie-elenco {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.popup-vittorie-torneo {
+    width: 100%;
+    margin-top: 0 !important;
+    padding: 11px 14px;
+    border: 1px solid #4a4a4a;
+    border-radius: 9px;
+    background: #181818;
+    color: #f0c674;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.popup-vittorie-torneo:hover {
+    background: #303030;
+    color: white;
+}
+
+.popup-vittorie-vuoto {
+    color: #aaa;
+    font-size: 13px;
+    font-style: italic;
+}
+
     .popup-giocatore-box .popup-chiudi {
         background: transparent;
         color: #aaa;
@@ -5608,6 +5647,33 @@ th[onclick]:hover {
             Annulla
         </button>
 
+    </div>
+</div>
+
+    <!-- POPUP TORNEI VINTI -->
+<div
+    id="popup-vittorie"
+    class="popup-giocatore"
+    onclick="chiudiPopupVittorie(event)"
+>
+    <div
+        class="popup-giocatore-box popup-vittorie-box"
+        onclick="event.stopPropagation()"
+    >
+        <h3 id="popup-vittorie-titolo"></h3>
+
+        <div
+            id="popup-vittorie-elenco"
+            class="popup-vittorie-elenco"
+        ></div>
+
+        <button
+            type="button"
+            class="popup-chiudi"
+            onclick="chiudiPopupVittorie()"
+        >
+            Chiudi
+        </button>
     </div>
 </div>
 
@@ -9990,6 +10056,7 @@ esordio: torneo.n,
 ultimaApparizione: torneo.n,
 partecipazioni: 0,
 vittorie: 0,
+torneiVinti: [],
 posizioniNormalizzate: [],
 torneiPartecipati: [],
 profitto: 0
@@ -10011,9 +10078,10 @@ stats.ultimaApparizione = torneo.n;
 
                 stats.partecipazioni++;
 
-                if (posizione === 1) {
-                    stats.vittorie++;
-                }
+if (posizione === 1) {
+    stats.vittorie++;
+    stats.torneiVinti.push(torneo.n);
+}
 
                 if (partecipanti > 1) {
                     const posizioneNormalizzata =
@@ -12087,6 +12155,65 @@ function chiudiPopupGiocatore(event) {
     }
 }
 
+    function apriPopupVittorie(nome) {
+
+    const popup = document.getElementById("popup-vittorie");
+    const titolo = document.getElementById("popup-vittorie-titolo");
+    const elenco = document.getElementById("popup-vittorie-elenco");
+
+    if (!popup || !titolo || !elenco) return;
+
+    const giocatore = calcolaStatistiche().find(function(g) {
+        return g.nome === nome;
+    });
+
+    const torneiVinti = giocatore && Array.isArray(giocatore.torneiVinti)
+        ? giocatore.torneiVinti.slice().sort((a, b) => a - b)
+        : [];
+
+    titolo.textContent = "🏆 Vittorie di " + nome;
+
+    if (torneiVinti.length === 0) {
+
+        elenco.innerHTML = `
+            <p class="popup-vittorie-vuoto">
+                Nessun torneo vinto.
+            </p>
+        `;
+
+    } else {
+
+        elenco.innerHTML = torneiVinti.map(function(numero) {
+            return `
+                <button
+                    type="button"
+                    class="popup-vittorie-torneo"
+                    onclick="chiudiPopupVittorie(); apriPopupTorneo(${numero})"
+                >
+                    🏆 Torneo ${numero}
+                </button>
+            `;
+        }).join("");
+
+    }
+
+    popup.style.display = "flex";
+}
+
+
+function chiudiPopupVittorie(event) {
+
+    if (event && event.target !== event.currentTarget) {
+        return;
+    }
+
+    const popup = document.getElementById("popup-vittorie");
+
+    if (popup) {
+        popup.style.display = "none";
+    }
+}
+
     function apriPopupTorneo(numero) {
 
     const popup = document.getElementById("popup-torneo");
@@ -12907,7 +13034,21 @@ setTimeout(function() {
     </span>
 </div>
 
-                <div><strong>Vittorie</strong><span>${g.vittorie}</span></div>
+<div>
+    <strong>Vittorie</strong>
+    <span>
+        ${g.vittorie > 0
+            ? `<button
+                    type="button"
+                    class="nome-giocatore-link"
+                    onclick='apriPopupVittorie(${nomePerOnclick(g.nome)})'
+               >
+                    ${g.vittorie}
+               </button>`
+            : g.vittorie
+        }
+    </span>
+</div>
                 <div><strong>Pos. media</strong><span>${formattaNumero(g.posizioneMedia)}</span></div>
                 <div><strong>Win rate</strong><span>${formattaPercentuale(g.winRate)}</span></div>
 <div><strong>Profitto medio</strong><span>${formattaEuro(g.profittoMedio)}</span></div>
