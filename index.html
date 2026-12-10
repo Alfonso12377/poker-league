@@ -3114,6 +3114,7 @@ th[onclick]:hover {
 .kill-log-eliminato {
     color: #c8c8c8;
     overflow-wrap: anywhere;
+    text-align: left;
 }
 
 /* Riga speciale: premio diviso */
@@ -13672,8 +13673,15 @@ function mostraTorneoDettaglio(numero) {
 
                 <h2>Torneo ${torneo.n}</h2>
 
-                <div class="vincitore-torneo">
-    🏆 ${torneo.players[0].name}
+<div class="vincitore-torneo">
+    🏆
+    <button
+        type="button"
+        class="nome-giocatore-link"
+        onclick='apriPopupGiocatore(${nomePerOnclick(torneo.players[0].name)})'
+    >
+        ${torneo.players[0].name}
+    </button>
 </div>
 
 <div class="torneo-info">
@@ -13769,10 +13777,22 @@ function mostraTorneoDettaglio(numero) {
                                             <span class="kill-log-numero">${String(indice + 1).padStart(2, "0")}</span>
                                             <span class="kill-log-eliminatore">
                                                 ${indicatoreMultiKill}
-                                                <span class="kill-log-eliminatore-nome">${kill.eliminatore}</span>
+<button
+    type="button"
+    class="kill-log-eliminatore-nome nome-giocatore-link"
+    onclick='apriPopupGiocatore(${nomePerOnclick(kill.eliminatore)})'
+>
+    ${kill.eliminatore}
+</button>
                                             </span>
                                             <span class="kill-log-freccia">⚔</span>
-                                            <span class="kill-log-eliminato">${kill.eliminato}</span>
+<button
+    type="button"
+    class="kill-log-eliminato nome-giocatore-link"
+    onclick='apriPopupGiocatore(${nomePerOnclick(kill.eliminato)})'
+>
+    ${kill.eliminato}
+</button>
                                         </div>
                                     `;
                                 }).join("")}
