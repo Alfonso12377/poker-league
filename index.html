@@ -13767,7 +13767,10 @@ function mostraTorneoDettaglio(numero) {
                                     return `
                                         <div class="kill-log-riga">
                                             <span class="kill-log-numero">${String(indice + 1).padStart(2, "0")}</span>
-                                            <span class="kill-log-eliminatore">${kill.eliminatore}</span>
+                                            <span class="kill-log-eliminatore">
+                                                ${indicatoreMultiKill}
+                                                <span class="kill-log-eliminatore-nome">${kill.eliminatore}</span>
+                                            </span>
                                             <span class="kill-log-freccia">⚔</span>
                                             <span class="kill-log-eliminato">${kill.eliminato}</span>
                                         </div>
