@@ -5677,6 +5677,33 @@ th[onclick]:hover {
     </div>
 </div>
 
+    <!-- POPUP TORNEI DISPUTATI -->
+<div
+    id="popup-partecipazioni"
+    class="popup-giocatore"
+    onclick="chiudiPopupPartecipazioni(event)"
+>
+    <div
+        class="popup-giocatore-box popup-vittorie-box"
+        onclick="event.stopPropagation()"
+    >
+        <h3 id="popup-partecipazioni-titolo"></h3>
+
+        <div
+            id="popup-partecipazioni-elenco"
+            class="popup-vittorie-elenco"
+        ></div>
+
+        <button
+            type="button"
+            class="popup-chiudi"
+            onclick="chiudiPopupPartecipazioni()"
+        >
+            Chiudi
+        </button>
+    </div>
+</div>
+
     <!-- POPUP TESTA A TESTA -->
 <div id="popup-testa-a-testa"
      class="popup-testa-a-testa"
@@ -12214,6 +12241,65 @@ function chiudiPopupVittorie(event) {
     }
 }
 
+    function apriPopupPartecipazioni(nome) {
+
+    const popup = document.getElementById("popup-partecipazioni");
+    const titolo = document.getElementById("popup-partecipazioni-titolo");
+    const elenco = document.getElementById("popup-partecipazioni-elenco");
+
+    if (!popup || !titolo || !elenco) return;
+
+    const giocatore = calcolaStatistiche().find(function(g) {
+        return g.nome === nome;
+    });
+
+    const torneiPartecipati = giocatore && Array.isArray(giocatore.torneiPartecipati)
+        ? [...new Set(giocatore.torneiPartecipati)].sort((a, b) => a - b)
+        : [];
+
+    titolo.textContent = "🎟 Tornei disputati da " + nome;
+
+    if (torneiPartecipati.length === 0) {
+
+        elenco.innerHTML = `
+            <p class="popup-vittorie-vuoto">
+                Nessun torneo disputato.
+            </p>
+        `;
+
+    } else {
+
+        elenco.innerHTML = torneiPartecipati.map(function(numero) {
+            return `
+                <button
+                    type="button"
+                    class="popup-vittorie-torneo"
+                    onclick="chiudiPopupPartecipazioni(); apriPopupTorneo(${numero})"
+                >
+                    🎟 Torneo ${numero}
+                </button>
+            `;
+        }).join("");
+
+    }
+
+    popup.style.display = "flex";
+}
+
+
+function chiudiPopupPartecipazioni(event) {
+
+    if (event && event.target !== event.currentTarget) {
+        return;
+    }
+
+    const popup = document.getElementById("popup-partecipazioni");
+
+    if (popup) {
+        popup.style.display = "none";
+    }
+}
+
     function apriPopupTorneo(numero) {
 
     const popup = document.getElementById("popup-torneo");
@@ -13007,7 +13093,21 @@ setTimeout(function() {
         <div class="giocatore-dettaglio">
             <h3>${g.nome}</h3>
             <div class="giocatore-statistiche">
-                <div><strong>Partecipazioni</strong><span>${g.partecipazioni}</span></div>
+<div>
+    <strong>Partecipazioni</strong>
+    <span>
+        ${g.partecipazioni > 0
+            ? `<button
+                    type="button"
+                    class="nome-giocatore-link"
+                    onclick='apriPopupPartecipazioni(${nomePerOnclick(g.nome)})'
+               >
+                    ${g.partecipazioni}
+               </button>`
+            : g.partecipazioni
+        }
+    </span>
+</div>
                 
 <div>
     <strong>Esordio</strong>
