@@ -12882,8 +12882,30 @@ setTimeout(function() {
             <div class="giocatore-statistiche">
                 <div><strong>Partecipazioni</strong><span>${g.partecipazioni}</span></div>
                 
-<div><strong>Esordio</strong><span>Torneo ${g.esordio}</span></div>
-<div><strong>Ultima apparizione</strong><span>Torneo ${g.ultimaApparizione}</span></div>
+<div>
+    <strong>Esordio</strong>
+    <span>
+        <button
+            type="button"
+            class="nome-giocatore-link"
+            onclick="apriPopupTorneo(${g.esordio})"
+        >
+            Torneo ${g.esordio}
+        </button>
+    </span>
+</div>
+<div>
+    <strong>Ultima apparizione</strong>
+    <span>
+        <button
+            type="button"
+            class="nome-giocatore-link"
+            onclick="apriPopupTorneo(${g.ultimaApparizione})"
+        >
+            Torneo ${g.ultimaApparizione}
+        </button>
+    </span>
+</div>
 
                 <div><strong>Vittorie</strong><span>${g.vittorie}</span></div>
                 <div><strong>Pos. media</strong><span>${formattaNumero(g.posizioneMedia)}</span></div>
