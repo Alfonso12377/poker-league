@@ -10088,9 +10088,20 @@ eliminazioni.forEach(function(e) {
     });
     // Onorificenze manuali separate dai dati dei tornei.
     Object.entries(archivioBadgeManuali).forEach(function([id,nominativi]) {
-        nominativi.forEach(function(nome) {
-            if (id.startsWith("dark_")) sbloccaBadge(stato(nome),id,null);
-            else sbloccaBadge(stato(nome),id,null);
+        nominativi.forEach(function(voce) {
+
+            const nome = typeof voce === "string"
+                ? voce
+                : (voce && voce.nome);
+
+            const numeroTorneo = typeof voce === "object" && voce
+                ? voce.torneo
+                : null;
+
+            if (!nome) return;
+
+            sbloccaBadge(stato(nome), id, numeroTorneo);
+
         });
     });
     const torneoUno=tornei.find(t=>t.n===1);
