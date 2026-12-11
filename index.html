@@ -1601,7 +1601,7 @@ html {
         background: #303030;
     }
 
-    /* POPUP ELENCO TORNEI VINTI */
+/* POPUP ELENCO TORNEI VINTI */
 
 .popup-vittorie-box {
     max-height: 85vh;
@@ -1638,6 +1638,77 @@ html {
     color: #aaa;
     font-size: 13px;
     font-style: italic;
+}
+
+
+/* =========================================
+   POPUP PROFITTO / PERDITA
+   ========================================= */
+
+.popup-profitto-riga {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    color: #eeeeee;
+}
+
+.popup-profitto-riga:hover {
+    color: white;
+}
+
+.popup-profitto-importo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 105px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Profitto positivo */
+
+.popup-profitto-importo.profitto-positivo {
+    background: #173c27;
+    color: #58d68d;
+}
+
+/* Profitto negativo */
+
+.popup-profitto-importo.profitto-negativo {
+    background: #402323;
+    color: #ff8585;
+}
+
+/* Profitto pari a zero */
+
+.popup-profitto-importo.profitto-zero {
+    background: #303030;
+    color: #cccccc;
+}
+
+/* Riepilogo finale del profitto */
+
+.popup-profitto-totale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #444;
+    color: #dddddd;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.popup-profitto-totale .popup-profitto-importo {
+    font-size: 15px;
 }
 
     .popup-giocatore-box .popup-chiudi {
@@ -5650,7 +5721,7 @@ th[onclick]:hover {
     </div>
 </div>
 
-    <!-- POPUP TORNEI VINTI -->
+<!-- POPUP TORNEI VINTI -->
 <div
     id="popup-vittorie"
     class="popup-giocatore"
@@ -5674,6 +5745,41 @@ th[onclick]:hover {
         >
             Chiudi
         </button>
+    </div>
+</div>
+
+
+<!-- POPUP PROFITTO / PERDITA -->
+<div
+    id="popup-profitto"
+    class="popup-giocatore"
+    onclick="chiudiPopupProfitto(event)"
+>
+    <div
+        class="popup-giocatore-box popup-vittorie-box"
+        onclick="event.stopPropagation()"
+    >
+
+        <h3 id="popup-profitto-titolo"></h3>
+
+        <div
+            id="popup-profitto-elenco"
+            class="popup-vittorie-elenco"
+        ></div>
+
+        <div
+            id="popup-profitto-somma"
+            class="popup-profitto-totale"
+        ></div>
+
+        <button
+            type="button"
+            class="popup-chiudi"
+            onclick="chiudiPopupProfitto()"
+        >
+            Chiudi
+        </button>
+
     </div>
 </div>
 
@@ -12353,6 +12459,133 @@ function chiudiPopupVittorie(event) {
     }
 }
 
+
+/* =========================================
+   POPUP PROFITTO / PERDITA GIOCATORE
+   ========================================= */
+
+function apriPopupProfitto(nome) {
+
+    const popup = document.getElementById("popup-profitto");
+    const titolo = document.getElementById("popup-profitto-titolo");
+    const elenco = document.getElementById("popup-profitto-elenco");
+    const somma = document.getElementById("popup-profitto-somma");
+
+    if (!popup || !titolo || !elenco || !somma) return;
+
+    const torneiGiocati = [];
+    let totaleProfitto = 0;
+
+    // Recupera tutti i tornei disputati dal giocatore.
+    datiTornei.forEach(function(torneo) {
+
+        const partecipazione = (torneo.players || []).find(function(giocatore) {
+            return giocatore.name === nome;
+        });
+
+        if (!partecipazione) return;
+
+        // Il valore profit è già al netto delle spese.
+        const profitto = Number(partecipazione.profit) || 0;
+
+        torneiGiocati.push({
+            numero: torneo.n,
+            profitto: profitto
+        });
+
+        totaleProfitto += profitto;
+
+    });
+
+    // Ordina i tornei dal più vecchio al più recente.
+    torneiGiocati.sort(function(a, b) {
+        return a.numero - b.numero;
+    });
+
+    titolo.textContent = "💰 Profitto/Perdita di " + nome;
+
+    if (torneiGiocati.length === 0) {
+
+        elenco.innerHTML = `
+            <p class="popup-vittorie-vuoto">
+                Nessun torneo disputato.
+            </p>
+        `;
+
+    } else {
+
+        elenco.innerHTML = torneiGiocati.map(function(elemento) {
+
+            const profitto = elemento.profitto;
+
+            let classeColore;
+
+            if (profitto > 0) {
+                classeColore = "profitto-positivo";
+            } else if (profitto < 0) {
+                classeColore = "profitto-negativo";
+            } else {
+                classeColore = "profitto-zero";
+            }
+
+            return `
+                <button
+                    type="button"
+                    class="popup-vittorie-torneo popup-profitto-riga"
+                    onclick="chiudiPopupProfitto(); apriPopupTorneo(${elemento.numero})"
+                >
+                    <span>Torneo ${elemento.numero}</span>
+
+                    <strong class="popup-profitto-importo ${classeColore}">
+                        ${formattaEuroIntero(profitto)}
+                    </strong>
+                </button>
+            `;
+
+        }).join("");
+
+    }
+
+    // Colora anche il saldo complessivo.
+    let classeTotale;
+
+    if (totaleProfitto > 0) {
+        classeTotale = "profitto-positivo";
+    } else if (totaleProfitto < 0) {
+        classeTotale = "profitto-negativo";
+    } else {
+        classeTotale = "profitto-zero";
+    }
+
+    somma.innerHTML = `
+        <span>Saldo netto complessivo</span>
+
+        <strong class="popup-profitto-importo ${classeTotale}">
+            ${formattaEuroIntero(totaleProfitto)}
+        </strong>
+    `;
+
+    popup.style.display = "flex";
+
+}
+
+
+/* CHIUSURA POPUP PROFITTO / PERDITA */
+
+function chiudiPopupProfitto(event) {
+
+    if (event && event.target !== event.currentTarget) {
+        return;
+    }
+
+    const popup = document.getElementById("popup-profitto");
+
+    if (popup) {
+        popup.style.display = "none";
+    }
+
+}
+
     function apriPopupPartecipazioni(nome) {
 
     const popup = document.getElementById("popup-partecipazioni");
@@ -13264,7 +13497,18 @@ setTimeout(function() {
                 <div><strong>Pos. media</strong><span>${formattaNumero(g.posizioneMedia)}</span></div>
                 <div><strong>Win rate</strong><span>${formattaPercentuale(g.winRate)}</span></div>
 <div><strong>Profitto medio</strong><span>${formattaEuro(g.profittoMedio)}</span></div>
-<div><strong>Profitto/Perdita</strong><span>${formattaEuroIntero(g.profitto)}</span></div>
+<div>
+    <strong>Profitto/Perdita</strong>
+    <span>
+        <button
+            type="button"
+            class="nome-giocatore-link"
+            onclick='apriPopupProfitto(${nomePerOnclick(g.nome)})'
+        >
+            ${formattaEuroIntero(g.profitto)}
+        </button>
+    </span>
+</div>
 <div><strong>Striscia attuale</strong><span>${g.strisciaAttuale}</span></div>
 <div><strong>Striscia record</strong><span>${g.strisciaRecord}</span></div>
             </div>
