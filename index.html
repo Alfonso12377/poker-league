@@ -5705,6 +5705,35 @@ th[onclick]:hover {
     </div>
 </div>
 
+    <!-- POPUP ACCESSO CRONOLOGIA KILL -->
+<div
+    id="popup-cronologia-kill"
+    class="popup-giocatore"
+    onclick="chiudiPopupCronologiaKill(event)"
+>
+    <div
+        class="popup-giocatore-box"
+        onclick="event.stopPropagation()"
+    >
+        <h3>Vuoi andare alla cronologia kill?</h3>
+
+        <button
+            type="button"
+            onclick="vaiAllaCronologiaKill()"
+        >
+            Vai alla cronologia kill
+        </button>
+
+        <button
+            type="button"
+            class="popup-chiudi"
+            onclick="chiudiPopupCronologiaKill()"
+        >
+            Annulla
+        </button>
+    </div>
+</div>
+
     <div id="popup-torneo" class="popup-giocatore" onclick="chiudiPopupTorneo(event)">
     <div class="popup-giocatore-box" onclick="event.stopPropagation()">
 
@@ -12400,6 +12429,47 @@ function chiudiPopupGiocatore(event) {
     }
 }
 
+    function apriPopupCronologiaKill() {
+    const popup = document.getElementById("popup-cronologia-kill");
+
+    if (popup) {
+        popup.style.display = "flex";
+    }
+}
+
+function chiudiPopupCronologiaKill(event) {
+    if (event && event.target !== event.currentTarget) {
+        return;
+    }
+
+    const popup = document.getElementById("popup-cronologia-kill");
+
+    if (popup) {
+        popup.style.display = "none";
+    }
+}
+
+function vaiAllaCronologiaKill() {
+    chiudiPopupCronologiaKill();
+
+    const cronologia = document.querySelector(
+        "#giocatore-dettaglio .cronologia-kill"
+    );
+
+    if (!cronologia) return;
+
+    // Espande il riquadro della cronologia kill.
+    cronologia.open = true;
+
+    // Scorre fino alla cronologia.
+    setTimeout(function() {
+        cronologia.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }, 100);
+}
+    
     function apriPopupVittorie(nome) {
 
     const popup = document.getElementById("popup-vittorie");
@@ -13518,9 +13588,27 @@ setTimeout(function() {
 <div class="giocatore-curiosita">
     <h4>🎯 Statistiche eliminazioni</h4>
     <div class="giocatore-statistiche">
-<div><strong>Eliminazioni effettuate</strong><span>${killStats.kill}</span></div>
+<div>
+    <strong>Eliminazioni effettuate</strong>
+    <span>
+        <button
+            type="button"
+            class="nome-giocatore-link"
+            onclick="apriPopupCronologiaKill()"
+        >${killStats.kill}</button>
+    </span>
+</div>
 
-<div><strong>Eliminazioni subite</strong><span>${killStats.morti}</span></div>
+<div>
+    <strong>Eliminazioni subite</strong>
+    <span>
+        <button
+            type="button"
+            class="nome-giocatore-link"
+            onclick="apriPopupCronologiaKill()"
+        >${killStats.morti}</button>
+    </span>
+</div>
 
 <div><strong>Rapporto K/D</strong><span>${killStats.kd.toFixed(2).replace(".", ",")}</span></div>
 
