@@ -13526,7 +13526,23 @@ setTimeout(function() {
 
 <div><strong>Efficienza (kill per torneo)</strong><span>${killStats.efficienza.toFixed(2).replace(".", ",")}</span></div>
 
-<div><strong>Vittima preferita</strong><span>${killStats.vittimaPreferita || "—"}</span></div>
+<div>
+    <strong>Vittima preferita</strong>
+    <span>
+        ${killStats.vittimaPreferita
+            ? killStats.vittimaPreferita.split(", ").map(function(nomeVittima) {
+                return `
+                    <button
+                        type="button"
+                        class="nome-giocatore-link"
+                        onclick='apriPopupGiocatore(${nomePerOnclick(nomeVittima)})'
+                    >${escapeHtmlBadge(nomeVittima)}</button>
+                `;
+            }).join(", ")
+            : "—"
+        }
+    </span>
+</div>
 
 <div><strong>Eliminazioni ai danni della vittima preferita</strong><span>${killStats.vittimaPreferitaCount}</span></div>
     </div>
