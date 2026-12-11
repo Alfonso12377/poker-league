@@ -2823,6 +2823,30 @@ th[onclick]:hover {
     line-height: 1.5;
 }
 
+.grafico-andamento-tooltip .grafico-tooltip-torneo {
+    display: inline;
+    width: auto;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #E9B949;
+    font: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    cursor: pointer;
+}
+
+.grafico-andamento-tooltip .grafico-tooltip-torneo:hover {
+    color: #F6D27A;
+    background: transparent;
+    text-decoration: underline;
+}
+    
 .grafico-andamento-tooltip.visibile {
     display: block;
 }
@@ -13126,38 +13150,46 @@ function generaGraficoAndamento(nome) {
     contenitore.querySelectorAll("[data-grafico='si']").forEach(
         function(punto) {
 
-            function mostraDettaglio() {
-                const numeroTorneo = Number(punto.dataset.torneo);
+function mostraDettaglio() {
+    const numeroTorneo = Number(punto.dataset.torneo);
 
-                if (punto.dataset.presente === "no") {
-                    tooltip.textContent =
-                        "Torneo " + numeroTorneo +
-                        " — " + nome + " non ha partecipato.";
+    const linkTorneo =
+        '<button type="button" class="grafico-tooltip-torneo" ' +
+        'onclick="apriPopupTorneo(' + numeroTorneo + ')" ' +
+        'aria-label="Apri il pop-up del Torneo ' + numeroTorneo + '">' +
+        'Torneo ' + numeroTorneo +
+        '</button>';
 
-                    tooltip.classList.add("visibile");
-                    return;
-                }
+    if (punto.dataset.presente === "no") {
+        tooltip.innerHTML =
+            linkTorneo +
+            " — " + escapeHtmlBadge(nome) +
+            " non ha partecipato.";
 
-                const posizione = Number(punto.dataset.posizione);
-                const partecipanti = Number(punto.dataset.partecipanti);
+        tooltip.classList.add("visibile");
+        return;
+    }
 
-                const voceTorneo = partecipazioni.find(function(voce) {
-                    return voce.torneo.n === numeroTorneo;
-                });
+    const posizione = Number(punto.dataset.posizione);
+    const partecipanti = Number(punto.dataset.partecipanti);
 
-                const premio = voceTorneo ? voceTorneo.premio : 0;
+    const voceTorneo = partecipazioni.find(function(voce) {
+        return voce.torneo.n === numeroTorneo;
+    });
 
-                tooltip.textContent =
-                    "Torneo " + numeroTorneo +
-                    " — " + nome +
-                    ": " + posizione + "° posto su " +
-                    partecipanti + " partecipanti." +
-                    (premio > 0
-                        ? " Premio: " + formattaEuro(premio) + "."
-                        : "");
+    const premio = voceTorneo ? voceTorneo.premio : 0;
 
-                tooltip.classList.add("visibile");
-            }
+    tooltip.innerHTML =
+        linkTorneo +
+        " — " + escapeHtmlBadge(nome) +
+        ": " + posizione + "° posto su " +
+        partecipanti + " partecipanti." +
+        (premio > 0
+            ? " Premio: " + escapeHtmlBadge(formattaEuro(premio)) + "."
+            : "");
+
+    tooltip.classList.add("visibile");
+}
 
             punto.addEventListener("click", mostraDettaglio);
 
