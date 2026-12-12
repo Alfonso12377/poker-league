@@ -13009,7 +13009,7 @@ function chiudiPopupPartecipazioni(event) {
     }
 }
 
-    function apriPopupTorneo(numero) {
+function apriPopupTorneo(numero, daRegolamento = false) {
 
     const popup = document.getElementById("popup-torneo");
     const titolo = document.getElementById("popup-torneo-nome");
@@ -13020,12 +13020,22 @@ function chiudiPopupPartecipazioni(event) {
     titolo.textContent = "Torneo " + numero;
 
     pulsante.onclick = function() {
+
+        // Chiude il pop-up del torneo.
         chiudiPopupTorneo();
+
+        // Se la navigazione proviene dal Regolamento,
+        // chiude anche il pop-up generale.
+        if (daRegolamento) {
+            chiudiPopupRegolamento();
+        }
+
+        // Apre il torneo selezionato.
         mostraTorneo(numero);
     };
 
     popup.style.display = "flex";
-        ripristinaScrollContenitore(popup);
+    ripristinaScrollContenitore(popup);
 }
 
 
@@ -14695,13 +14705,13 @@ function apriPopupTorneiPerGiorno(giorno) {
             pulsante.textContent =
                 "🎟 Torneo " + torneo.numero + " — " + torneo.data;
 
-            pulsante.addEventListener("click", function() {
+pulsante.addEventListener("click", function() {
 
-                chiudiPopupTorneiPerGiorno();
+    chiudiPopupTorneiPerGiorno();
 
-                apriPopupTorneo(torneo.numero);
+    apriPopupTorneo(torneo.numero, true);
 
-            });
+});
 
             elenco.appendChild(pulsante);
 
