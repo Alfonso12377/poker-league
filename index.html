@@ -10498,6 +10498,139 @@ return {
         return;
     }
 
+            /* =========================================
+       COLLEGAMENTI AUTOMATICI RECORD E STATISTICHE
+       ========================================= */
+
+    function rendiEntitaRecordCliccabili(contenitore) {
+
+        if (!contenitore) return;
+
+        // Recupera tutti i nomi dei giocatori presenti nell'archivio.
+        const nomiGiocatori = Array.from(new Set(
+            datiTornei.reduce(function(nomi, torneo) {
+
+                (torneo.players || []).forEach(function(giocatore) {
+                    if (giocatore.name) {
+                        nomi.push(giocatore.name);
+                    }
+                });
+
+                return nomi;
+
+            }, [])
+        )).sort(function(a, b) {
+            return b.length - a.length;
+        });
+
+        const nomiSet = new Set(nomiGiocatori);
+
+        // Prepara il riconoscimento dei nomi e della dicitura Torneo X.
+        const alternativeNomi = nomiGiocatori.map(function(nome) {
+            return nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }).join("|");
+
+        const espressione = new RegExp(
+            "(" + (alternativeNomi ? alternativeNomi + "|" : "") +
+            "Torneo\\s+\\d+)",
+            "g"
+        );
+
+        // Elementi della pagina nei quali possono comparire
+        // nomi di giocatori o riferimenti ai tornei.
+        const blocchi = contenitore.querySelectorAll(
+            ".record-value, .record-detail, .nota-kill-log, .stat-value"
+        );
+
+        blocchi.forEach(function(blocco) {
+
+            const testo = blocco.textContent || "";
+
+            if (!testo.trim()) return;
+
+            espressione.lastIndex = 0;
+
+            let indice = 0;
+            let corrispondenza;
+            let trovato = false;
+
+            const frammento = document.createDocumentFragment();
+
+            while ((corrispondenza = espressione.exec(testo)) !== null) {
+
+                const entita = corrispondenza[0];
+                const inizio = corrispondenza.index;
+                const fine = inizio + entita.length;
+
+                const caratterePrima =
+                    inizio > 0 ? testo.charAt(inizio - 1) : "";
+
+                const carattereDopo =
+                    fine < testo.length ? testo.charAt(fine) : "";
+
+                // Evita di riconoscere una parte di una parola più lunga.
+                if (
+                    (caratterePrima && /[\p{L}\p{N}_]/u.test(caratterePrima)) ||
+                    (carattereDopo && /[\p{L}\p{N}_]/u.test(carattereDopo))
+                ) {
+                    continue;
+                }
+
+                // Mantiene il testo che precede il collegamento.
+                frammento.appendChild(
+                    document.createTextNode(
+                        testo.slice(indice, inizio)
+                    )
+                );
+
+                const pulsante = document.createElement("button");
+
+                pulsante.type = "button";
+                pulsante.className = "nome-giocatore-link";
+                pulsante.textContent = entita;
+
+                // Se è un giocatore, apre il pop-up della sua scheda.
+                if (nomiSet.has(entita)) {
+
+                    pulsante.addEventListener("click", function() {
+                        apriPopupGiocatore(entita);
+                    });
+
+                } else {
+
+                    // Se è un torneo, apre il relativo pop-up.
+                    const numeroTorneo = Number(
+                        entita.replace(/^Torneo\s+/i, "")
+                    );
+
+                    pulsante.addEventListener("click", function() {
+                        apriPopupTorneo(numeroTorneo);
+                    });
+
+                }
+
+                frammento.appendChild(pulsante);
+
+                indice = fine;
+                trovato = true;
+
+            }
+
+            // Se non ci sono corrispondenze, lascia il blocco invariato.
+            if (!trovato) return;
+
+            // Conserva il testo che segue l'ultimo collegamento.
+            frammento.appendChild(
+                document.createTextNode(testo.slice(indice))
+            );
+
+            blocco.textContent = "";
+            blocco.appendChild(frammento);
+
+        });
+
+    }
+
 
     /* ============================= */
     /* RECORD INDIVIDUALI */
@@ -11721,6 +11854,10 @@ ${formattaEuroInteroSenzaSegno(montepremiMedioPerTorneo)}
         `;
 
     }
+
+            rendiEntitaRecordCliccabili(
+        document.getElementById("record-statistiche")
+    );
 
 }
 
