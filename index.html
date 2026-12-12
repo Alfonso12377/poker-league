@@ -758,6 +758,21 @@ html {
     color: #f0c674;
 }
 
+    .regolamento-giorno-link {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+}
+
+.regolamento-giorno-link:hover {
+    text-decoration: underline;
+}
+
 .regolamento-nota {
     color: #999 !important;
     font-size: 12px !important;
@@ -5860,6 +5875,36 @@ th[onclick]:hover {
         >
             Chiudi
         </button>
+    </div>
+</div>
+
+    <!-- POPUP TORNEI PER GIORNO DELLA SETTIMANA -->
+
+<div
+    id="popup-giorni-tornei"
+    class="popup-giocatore"
+    onclick="chiudiPopupTorneiPerGiorno(event)"
+>
+    <div
+        class="popup-giocatore-box popup-vittorie-box"
+        onclick="event.stopPropagation()"
+    >
+
+        <h3 id="popup-giorni-tornei-titolo"></h3>
+
+        <div
+            id="popup-giorni-tornei-elenco"
+            class="popup-vittorie-elenco"
+        ></div>
+
+        <button
+            type="button"
+            class="popup-chiudi"
+            onclick="chiudiPopupTorneiPerGiorno()"
+        >
+            Chiudi
+        </button>
+
     </div>
 </div>
 
@@ -14399,15 +14444,11 @@ function chiudiPopupRegolamento(event) {
 }
 
 
-function aggiornaStatisticheGiorniRegolamento() {
+/* =========================================
+   TORNEI SUDDIVISI PER GIORNO DELLA SETTIMANA
+   ========================================= */
 
-    const contenitore = document.getElementById(
-        "regolamento-statistiche-giorni"
-    );
-
-    if (!contenitore || !Array.isArray(datiTornei)) {
-        return;
-    }
+function calcolaTorneiPerGiornoRegolamento() {
 
     const giorni = [
         "Domenica",
@@ -14419,29 +14460,23 @@ function aggiornaStatisticheGiorniRegolamento() {
         "Sabato"
     ];
 
-    const conteggi = {
-        "Domenica": 0,
-        "Lunedì": 0,
-        "Martedì": 0,
-        "Mercoledì": 0,
-        "Giovedì": 0,
-        "Venerdì": 0,
-        "Sabato": 0
-    };
+    const torneiPerGiorno = {};
 
-    let torneiValidi = 0;
+    giorni.forEach(function(giorno) {
+        torneiPerGiorno[giorno] = [];
+    });
+
+    if (!Array.isArray(datiTornei)) {
+        return torneiPerGiorno;
+    }
 
     datiTornei.forEach(function(torneo) {
 
-        if (!torneo.date) {
-            return;
-        }
+        if (!torneo.date) return;
 
         const parti = torneo.date.split("/");
 
-        if (parti.length !== 3) {
-            return;
-        }
+        if (parti.length !== 3) return;
 
         const giorno = Number(parti[0]);
         const mese = Number(parti[1]) - 1;
@@ -14457,33 +14492,104 @@ function aggiornaStatisticheGiorniRegolamento() {
             return;
         }
 
+        const numeroTorneo = Number(torneo.n);
+
+        if (!Number.isFinite(numeroTorneo)) return;
+
         const nomeGiorno = giorni[data.getDay()];
 
-        conteggi[nomeGiorno]++;
-
-        torneiValidi++;
+        torneiPerGiorno[nomeGiorno].push({
+            numero: numeroTorneo,
+            data: torneo.date
+        });
 
     });
+
+    // Ordina i tornei dal più vecchio al più recente.
+    giorni.forEach(function(giorno) {
+        torneiPerGiorno[giorno].sort(function(a, b) {
+            return a.numero - b.numero;
+        });
+    });
+
+    return torneiPerGiorno;
+
+}
+
+
+/* =========================================
+   AGGIORNAMENTO STATISTICHE NEL REGOLAMENTO
+   ========================================= */
+
+function aggiornaStatisticheGiorniRegolamento() {
+
+    const contenitore = document.getElementById(
+        "regolamento-statistiche-giorni"
+    );
+
+    if (!contenitore) return;
+
+    const giorni = [
+        "Domenica",
+        "Lunedì",
+        "Martedì",
+        "Mercoledì",
+        "Giovedì",
+        "Venerdì",
+        "Sabato"
+    ];
+
+    const torneiPerGiorno = calcolaTorneiPerGiornoRegolamento();
+
+    const torneiValidi = giorni.reduce(function(totale, giorno) {
+        return totale + torneiPerGiorno[giorno].length;
+    }, 0);
 
     contenitore.innerHTML = "";
 
     giorni.forEach(function(giorno) {
 
+        const conteggio = torneiPerGiorno[giorno].length;
+
         const percentuale = torneiValidi > 0
-            ? (conteggi[giorno] / torneiValidi) * 100
+            ? (conteggio / torneiValidi) * 100
             : 0;
 
         const elemento = document.createElement("div");
 
         elemento.className = "regolamento-giorno";
 
-        elemento.innerHTML = `
-            <span>${giorno}</span>
-            <strong>
-                ${conteggi[giorno]} 
-                (${percentuale.toFixed(1)}%)
-            </strong>
-        `;
+        const etichetta = document.createElement("span");
+        etichetta.textContent = giorno;
+
+        elemento.appendChild(etichetta);
+
+        const valore = document.createElement("strong");
+
+        if (conteggio > 0) {
+
+            const pulsante = document.createElement("button");
+
+            pulsante.type = "button";
+            pulsante.className = "regolamento-giorno-link";
+
+            pulsante.textContent =
+                conteggio + " (" + percentuale.toFixed(1) + "%)";
+
+            pulsante.addEventListener("click", function() {
+                apriPopupTorneiPerGiorno(giorno);
+            });
+
+            valore.appendChild(pulsante);
+
+        } else {
+
+            // I giorni senza tornei non sono cliccabili.
+            valore.textContent = "0 (0.0%)";
+
+        }
+
+        elemento.appendChild(valore);
 
         contenitore.appendChild(elemento);
 
@@ -14492,21 +14598,105 @@ function aggiornaStatisticheGiorniRegolamento() {
 }
 
 
-/* Chiusura del pop-up con il tasto ESC */
+/* =========================================
+   POP-UP ELENCO TORNEI PER GIORNO
+   ========================================= */
+
+function apriPopupTorneiPerGiorno(giorno) {
+
+    const popup = document.getElementById("popup-giorni-tornei");
+    const titolo = document.getElementById("popup-giorni-tornei-titolo");
+    const elenco = document.getElementById("popup-giorni-tornei-elenco");
+
+    if (!popup || !titolo || !elenco) return;
+
+    const torneiPerGiorno = calcolaTorneiPerGiornoRegolamento();
+
+    const tornei = torneiPerGiorno[giorno] || [];
+
+    titolo.textContent =
+        "📅 Tornei giocati di " + giorno.toLowerCase();
+
+    elenco.innerHTML = "";
+
+    if (tornei.length === 0) {
+
+        elenco.innerHTML = `
+            <p class="popup-vittorie-vuoto">
+                Nessun torneo disputato in questo giorno.
+            </p>
+        `;
+
+    } else {
+
+        tornei.forEach(function(torneo) {
+
+            const pulsante = document.createElement("button");
+
+            pulsante.type = "button";
+            pulsante.className = "popup-vittorie-torneo";
+
+            pulsante.textContent =
+                "🎟 Torneo " + torneo.numero + " — " + torneo.data;
+
+            pulsante.addEventListener("click", function() {
+
+                chiudiPopupTorneiPerGiorno();
+
+                apriPopupTorneo(torneo.numero);
+
+            });
+
+            elenco.appendChild(pulsante);
+
+        });
+
+    }
+
+    popup.style.display = "flex";
+
+}
+
+
+/* CHIUSURA POP-UP TORNEI PER GIORNO */
+
+function chiudiPopupTorneiPerGiorno(event) {
+
+    if (event && event.target !== event.currentTarget) {
+        return;
+    }
+
+    const popup = document.getElementById("popup-giorni-tornei");
+
+    if (popup) {
+        popup.style.display = "none";
+    }
+
+}
+
+
+/* Chiusura dei pop-up con il tasto ESC */
 
 document.addEventListener("keydown", function(event) {
 
-    if (event.key === "Escape") {
+    if (event.key !== "Escape") return;
 
-        const popup = document.getElementById("popup-regolamento");
+    const popupGiorni = document.getElementById("popup-giorni-tornei");
 
-        if (popup && popup.style.display === "flex") {
+    // Se è aperto l'elenco dei tornei, chiude soltanto quello.
+    if (popupGiorni && popupGiorni.style.display === "flex") {
 
-            popup.style.display = "none";
+        chiudiPopupTorneiPerGiorno();
 
-            document.body.style.overflow = "";
+        return;
+    }
 
-        }
+    // Altrimenti chiude il regolamento.
+    const popup = document.getElementById("popup-regolamento");
+
+    if (popup && popup.style.display === "flex") {
+
+        chiudiPopupRegolamento();
 
     }
 
