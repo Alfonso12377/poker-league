@@ -3690,6 +3690,86 @@ th[onclick]:hover {
     border: none;
     text-shadow: none;
 }
+
+    /* =========================================
+   TESTA A TESTA — ADATTAMENTO SMARTPHONE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .popup-testa-a-testa {
+        padding: 10px;
+    }
+
+    .popup-testa-a-testa-box {
+        padding: 20px 14px;
+        max-height: 92vh;
+    }
+
+    .popup-testa-a-testa-header {
+        margin-bottom: 20px;
+    }
+
+    .popup-testa-a-testa-header h2 {
+        font-size: 23px;
+    }
+
+    .testa-a-testa-selettori {
+        grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .testa-a-testa-selettore select {
+        padding: 9px 6px;
+        font-size: 13px;
+    }
+
+    .testa-a-testa-vs {
+        width: 32px;
+        height: 32px;
+        margin: 0;
+    }
+
+    .testa-a-testa-stat {
+        grid-template-columns: minmax(0, 1fr) minmax(76px, 1.15fr) minmax(0, 1fr);
+        gap: 4px;
+        padding: 10px 5px;
+    }
+
+    .testa-a-testa-stat .valore,
+    .testa-a-testa-stat .valore.testa-a-testa-parita {
+        min-width: 0;
+        padding-left: 2px;
+        padding-right: 2px;
+        font-size: clamp(11px, 3vw, 14px);
+        white-space: nowrap;
+        overflow-wrap: normal;
+    }
+
+    .testa-a-testa-stat .valore.testa-a-testa-leader {
+        max-width: 100%;
+        padding: 3px 4px;
+        font-size: clamp(12px, 3.5vw, 16px);
+        white-space: nowrap;
+    }
+
+    .testa-a-testa-stat .valore .nome-giocatore-link {
+        display: inline-block;
+        max-width: 100%;
+        padding: 0;
+        font-size: inherit;
+        white-space: nowrap;
+    }
+
+    .testa-a-testa-stat .etichetta {
+        font-size: clamp(9px, 2.8vw, 11px);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+}
+    
     /* =========================================
    CARD TESTA A TESTA — ICONA MENU
    ========================================= */
@@ -10989,12 +11069,22 @@ return {
             let rebuy = 0;
             let addon = 0;
 
+            // Il costo di un singolo rebuy coincide
+            // con l'ingresso del torneo.
+            const costoSingoloRebuy =
+                Number(torneo.players[0]?.entry) || 10;
+
             torneo.players.forEach(function(giocatore) {
 
-                if (Number(giocatore.rebu) > 0) {
-                    rebuy++;
-                }
+                const importoRebuy =
+                    Number(giocatore.rebu) || 0;
 
+                // Conta tutte le operazioni di rebuy effettuate.
+                rebuy += Math.round(
+                    importoRebuy / costoSingoloRebuy
+                );
+
+                // È previsto un solo add-on per giocatore.
                 if (Number(giocatore.addon) > 0) {
                     addon++;
                 }
