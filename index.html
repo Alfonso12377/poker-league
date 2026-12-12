@@ -1566,7 +1566,7 @@ html {
         justify-content: center;
         padding: 20px;
         background: rgba(0, 0, 0, 0.68);
-        z-index: 9999;
+        z-index: 10010;
     }
 
     .popup-giocatore-box {
@@ -12647,6 +12647,29 @@ function vaiAllaCronologiaKill() {
         });
     }, 100);
 }
+
+    function vaiAllaCronologiaKillDaTestaATesta(nome) {
+
+    // Chiude il confronto.
+    chiudiPopupTestaATesta();
+
+    // Apre la sezione giocatori.
+    mostraSezione("giocatori");
+
+    // Apre il profilo del giocatore selezionato.
+    setTimeout(function() {
+
+        mostraGiocatore(nome);
+
+        // Dopo il caricamento del profilo,
+        // apre il pop-up della cronologia Kill.
+        setTimeout(function() {
+            apriPopupCronologiaKill();
+        }, 220);
+
+    }, 220);
+
+}
     
     function apriPopupVittorie(nome) {
 
@@ -15018,7 +15041,7 @@ const killStats2 = calcolaStatisticheKillGiocatore(nome2);
         });
     }
 
-function riga(etichetta, valore1, valore2) {
+function riga(etichetta, valore1, valore2, azione1, azione2) {
 
     function valoreNumerico(valore) {
         const testo = String(valore)
@@ -15037,54 +15060,70 @@ function riga(etichetta, valore1, valore2) {
         return Number.isFinite(numero) ? numero : 0;
     }
 
+    // Trasforma il valore in un pulsante soltanto
+    // quando è stata indicata un'azione.
+    function valoreHtml(valore, azione) {
+
+        if (!azione) return valore;
+
+        return `
+            <button
+                type="button"
+                class="nome-giocatore-link"
+                onclick='${azione}'
+            >${valore}</button>
+        `;
+    }
+
     const numero1 = valoreNumerico(valore1);
     const numero2 = valoreNumerico(valore2);
 
-const statisticheNonComparabili = [
-    "Esordio",
-    "Ultima apparizione",
-    "Tornei giocati insieme"
-];
+    const statisticheNonComparabili = [
+        "Esordio",
+        "Ultima apparizione",
+        "Tornei giocati insieme"
+    ];
 
-const statisticheValoreMinore = [
-    "Posizione media",
-    "Miglior piazzamento",
-    "Eliminazioni subite"
-];
-const valoreMinoreMigliore =
-    statisticheValoreMinore.includes(etichetta);
+    const statisticheValoreMinore = [
+        "Posizione media",
+        "Miglior piazzamento",
+        "Eliminazioni subite"
+    ];
 
-let classe1 = "";
-let classe2 = "";
+    const valoreMinoreMigliore =
+        statisticheValoreMinore.includes(etichetta);
 
-if (!statisticheNonComparabili.includes(etichetta)) {
+    let classe1 = "";
+    let classe2 = "";
 
-    if (numero1 !== numero2) {
+    if (!statisticheNonComparabili.includes(etichetta)) {
 
-        const giocatore1InVantaggio = valoreMinoreMigliore
-            ? numero1 < numero2
-            : numero1 > numero2;
+        if (numero1 !== numero2) {
 
-        classe1 = giocatore1InVantaggio
-            ? " testa-a-testa-leader"
-            : "";
+            const giocatore1InVantaggio = valoreMinoreMigliore
+                ? numero1 < numero2
+                : numero1 > numero2;
 
-        classe2 = giocatore1InVantaggio
-            ? ""
-            : " testa-a-testa-leader";
+            classe1 = giocatore1InVantaggio
+                ? " testa-a-testa-leader"
+                : "";
 
-    } else {
+            classe2 = giocatore1InVantaggio
+                ? ""
+                : " testa-a-testa-leader";
 
-        classe1 = " testa-a-testa-parita";
-        classe2 = " testa-a-testa-parita";
+        } else {
+
+            classe1 = " testa-a-testa-parita";
+            classe2 = " testa-a-testa-parita";
+        }
     }
-}
 
     return `
         <div class="testa-a-testa-stat">
 
             <div class="valore${classe1}">
-                ${valore1}
+                ${valoreHtml(valore1, azione1)}
             </div>
 
             <div class="etichetta">
@@ -15092,9 +15131,9 @@ if (!statisticheNonComparabili.includes(etichetta)) {
             </div>
 
             <div class="valore${classe2}">
-                ${valore2}
+                ${valoreHtml(valore2, azione2)}
             </div>
-            
+
         </div>
     `;
 }
@@ -15161,16 +15200,28 @@ if (!statisticheNonComparabili.includes(etichetta)) {
 
             <h3>Statistiche individuali</h3>
 
-            ${riga(
+                       ${riga(
                 "Partecipazioni",
                 g1.partecipazioni,
-                g2.partecipazioni
+                g2.partecipazioni,
+                g1.partecipazioni > 0
+                    ? "apriPopupPartecipazioni(" + nomePerOnclick(nome1) + ")"
+                    : null,
+                g2.partecipazioni > 0
+                    ? "apriPopupPartecipazioni(" + nomePerOnclick(nome2) + ")"
+                    : null
             )}
 
             ${riga(
                 "Vittorie",
                 g1.vittorie,
-                g2.vittorie
+                g2.vittorie,
+                g1.vittorie > 0
+                    ? "apriPopupVittorie(" + nomePerOnclick(nome1) + ")"
+                    : null,
+                g2.vittorie > 0
+                    ? "apriPopupVittorie(" + nomePerOnclick(nome2) + ")"
+                    : null
             )}
 
             ${riga(
@@ -15184,7 +15235,8 @@ if (!statisticheNonComparabili.includes(etichetta)) {
                 numero(g1.posizioneMedia),
                 numero(g2.posizioneMedia)
             )}
-                        ${riga(
+
+            ${riga(
                 "Miglior piazzamento",
                 migliorPiazzamento1,
                 migliorPiazzamento2
@@ -15193,13 +15245,17 @@ if (!statisticheNonComparabili.includes(etichetta)) {
             ${riga(
                 "Esordio",
                 "Torneo " + g1.esordio,
-                "Torneo " + g2.esordio
+                "Torneo " + g2.esordio,
+                "apriPopupTorneo(" + g1.esordio + ")",
+                "apriPopupTorneo(" + g2.esordio + ")"
             )}
 
             ${riga(
                 "Ultima apparizione",
                 "Torneo " + g1.ultimaApparizione,
-                "Torneo " + g2.ultimaApparizione
+                "Torneo " + g2.ultimaApparizione,
+                "apriPopupTorneo(" + g1.ultimaApparizione + ")",
+                "apriPopupTorneo(" + g2.ultimaApparizione + ")"
             )}
 
             ${riga(
@@ -15217,7 +15273,9 @@ if (!statisticheNonComparabili.includes(etichetta)) {
             ${riga(
                 "Profitto totale",
                 euro(g1.profitto),
-                euro(g2.profitto)
+                euro(g2.profitto),
+                "apriPopupProfitto(" + nomePerOnclick(nome1) + ")",
+                "apriPopupProfitto(" + nomePerOnclick(nome2) + ")"
             )}
 
             ${riga(
@@ -15229,13 +15287,17 @@ if (!statisticheNonComparabili.includes(etichetta)) {
             ${riga(
                 "Badge conquistati",
                 badge1 + "/" + badgeNormali.length,
-                badge2 + "/" + badgeNormali.length
+                badge2 + "/" + badgeNormali.length,
+                "apriPopupGiocatore(" + nomePerOnclick(nome1) + ")",
+                "apriPopupGiocatore(" + nomePerOnclick(nome2) + ")"
             )}
 
             ${riga(
                 "Dark Ops",
                 darkOps1 + "/" + badgeDarkOps.length,
-                darkOps2 + "/" + badgeDarkOps.length
+                darkOps2 + "/" + badgeDarkOps.length,
+                "apriPopupGiocatore(" + nomePerOnclick(nome1) + ")",
+                "apriPopupGiocatore(" + nomePerOnclick(nome2) + ")"
             )}
 
         </div>
@@ -15249,19 +15311,25 @@ if (!statisticheNonComparabili.includes(etichetta)) {
             ${riga(
                 "Eliminazioni ai danni dell'avversario",
                 numero(killStats1.vittime[nome2] || 0),
-                numero(killStats2.vittime[nome1] || 0)
+                numero(killStats2.vittime[nome1] || 0),
+                "vaiAllaCronologiaKillDaTestaATesta(" + nomePerOnclick(nome1) + ")",
+                "vaiAllaCronologiaKillDaTestaATesta(" + nomePerOnclick(nome2) + ")"
             )}
 
             ${riga(
                 "Eliminazioni effettuate",
                 numero(killStats1.kill),
-                numero(killStats2.kill)
+                numero(killStats2.kill),
+                "vaiAllaCronologiaKillDaTestaATesta(" + nomePerOnclick(nome1) + ")",
+                "vaiAllaCronologiaKillDaTestaATesta(" + nomePerOnclick(nome2) + ")"
             )}
 
             ${riga(
                 "Eliminazioni subite",
                 numero(killStats1.morti),
-                numero(killStats2.morti)
+                numero(killStats2.morti),
+                "vaiAllaCronologiaKillDaTestaATesta(" + nomePerOnclick(nome1) + ")",
+                "vaiAllaCronologiaKillDaTestaATesta(" + nomePerOnclick(nome2) + ")"
             )}
 
             ${riga(
