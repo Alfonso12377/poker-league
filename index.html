@@ -10225,8 +10225,9 @@ const dataTorneo=(b.family==="Onorificenze private" || (b.family==="DARK OPS" &&
         ${mostraProgressi ? `<p>Progressi: ${Math.min(valoreProgressi,b.target)} / ${b.target}</p>` : ""}
         ${dataTorneo ? `<p>${escapeHtmlBadge(dataTorneo)}</p>` : ""}
     </div>`;
-    popup.classList.add("aperto");
-    popup.setAttribute("aria-hidden","false");
+popup.classList.add("aperto");
+ripristinaScrollContenitore(popup);
+popup.setAttribute("aria-hidden","false");
     popup.onclick=function(e){if(e.target===popup)chiudiDettaglioBadge();};
     popupBadgeAttivo=nomeGiocatore;
 }
@@ -12639,6 +12640,7 @@ function apriPopupGiocatore(nome) {
     };
 
     popup.style.display = "flex";
+    ripristinaScrollContenitore(popup);
 }
 
 function chiudiPopupGiocatore(event) {
@@ -12657,9 +12659,9 @@ function chiudiPopupGiocatore(event) {
     function apriPopupCronologiaKill() {
     const popup = document.getElementById("popup-cronologia-kill");
 
-    if (popup) {
-        popup.style.display = "flex";
-    }
+if (popup) {
+    popup.style.display = "flex";
+    ripristinaScrollContenitore(popup);
 }
 
 function chiudiPopupCronologiaKill(event) {
@@ -12799,6 +12801,7 @@ function vaiAllaCronologiaKillDaTestaATesta(nome) {
     }
 
     popup.style.display = "flex";
+        ripristinaScrollContenitore(popup);
 }
 
 
@@ -12922,6 +12925,7 @@ function apriPopupProfitto(nome) {
     `;
 
     popup.style.display = "flex";
+    ripristinaScrollContenitore(popup);
 
 }
 
@@ -12984,7 +12988,8 @@ function chiudiPopupProfitto(event) {
 
     }
 
-    popup.style.display = "flex";
+popup.style.display = "flex";
+ripristinaScrollContenitore(popup);
 }
 
 
@@ -13017,6 +13022,7 @@ function chiudiPopupPartecipazioni(event) {
     };
 
     popup.style.display = "flex";
+        ripristinaScrollContenitore(popup);
 }
 
 
@@ -13997,6 +14003,8 @@ ${renderCollezioneBadge(g.nome)}
 
     ripristinaScrollInAlto();
 
+    ripristinaScrollContenitore(dettaglio);
+
     requestAnimationFrame(function() {
 
         requestAnimationFrame(function() {
@@ -14030,6 +14038,9 @@ function tornaListaGiocatori() {
 
         // Riapplica l'eventuale ricerca precedente.
         filtraGiocatori();
+
+        ripristinaScrollInAlto();
+ripristinaScrollContenitore(lista);
 
         requestAnimationFrame(function() {
             requestAnimationFrame(function() {
@@ -14289,6 +14300,41 @@ righe.forEach(function(riga, indice) {
 
 }
 
+    /* =========================================
+   RIPRISTINO SCORRIMENTO NUOVI CONTENUTI
+   ========================================= */
+
+function ripristinaScrollContenitore(contenitore) {
+
+    if (!contenitore) return;
+
+    function azzeraScrollInterno() {
+
+        // Riporta in alto il contenitore principale.
+        contenitore.scrollTop = 0;
+
+        // Riporta in alto tutti i contenitori interni.
+        contenitore.querySelectorAll("*").forEach(function(elemento) {
+            elemento.scrollTop = 0;
+        });
+
+    }
+
+    // Primo ripristino immediato.
+    azzeraScrollInterno();
+
+    // Altri ripristini dopo il rendering.
+    requestAnimationFrame(function() {
+
+        azzeraScrollInterno();
+
+        requestAnimationFrame(function() {
+            azzeraScrollInterno();
+        });
+
+    });
+
+}
 
     function preparaDissolvenza() {
 const elementi = [
@@ -14352,6 +14398,9 @@ const elementi = [
             if (sezione === "record-statistiche") {
     generaRecordStatistiche();
 }
+
+            ripristinaScrollInAlto();
+ripristinaScrollContenitore(destinazione);
         }, 180);
     }
 
@@ -14400,6 +14449,9 @@ setTimeout(function() {
             menu.classList.add("schermata-fade-in");
             menu.style.display = "grid";
 
+    ripristinaScrollInAlto();
+ripristinaScrollContenitore(menu);
+
             requestAnimationFrame(function() {
                 requestAnimationFrame(function() {
                     menu.classList.remove("schermata-fade-in");
@@ -14423,6 +14475,7 @@ function apriPopupRegolamento() {
     aggiornaStatisticheGiorniRegolamento();
 
     popup.style.display = "flex";
+    ripristinaScrollContenitore(popup);
 
     document.body.style.overflow = "hidden";
 }
@@ -14654,6 +14707,7 @@ function apriPopupTorneiPerGiorno(giorno) {
     }
 
     popup.style.display = "flex";
+    ripristinaScrollContenitore(popup);
 
 }
 
@@ -15022,6 +15076,7 @@ requestAnimationFrame(function() {
 });
 
     ripristinaScrollInAlto();
+    ripristinaScrollContenitore(dettagli);
 
     }
 
@@ -15044,6 +15099,9 @@ function mostraTornei() {
 
         generaTornei();
 
+        ripristinaScrollInAlto();
+ripristinaScrollContenitore(tornei);
+        
         tornei.classList.add("schermata-fade-in");
 
         requestAnimationFrame(function() {
@@ -15088,6 +15146,7 @@ function apriPopupTestaATesta() {
             <p>Scegli un partecipante per ciascun menu per visualizzare il confronto.</p>
         </div>
     `;
+    ripristinaScrollContenitore(popup);
 }
 
 
@@ -15602,6 +15661,10 @@ ${riga(
 
         </div>
     `;
+
+    ripristinaScrollContenitore(
+    document.getElementById("popup-testa-a-testa")
+);
 }
 
     /* =========================================================
@@ -15930,6 +15993,7 @@ function pcRenderCarte() {
 
 function pcApriSelettore() {
     if (!pc.destinazione) return;
+        const selettoreGiaAperto = pcSelettore.style.display === "flex";
 
     pcMazzoEl.innerHTML = "";
 
@@ -16003,7 +16067,11 @@ bottone.className = classeColore
     pcMazzoEl.appendChild(griglia);
 
 pcSelettore.style.display = "flex";
-    pcSelettore.setAttribute("aria-hidden", "false");
+pcSelettore.setAttribute("aria-hidden", "false");
+
+if (!selettoreGiaAperto) {
+    ripristinaScrollContenitore(pcSelettore);
+}
 }
 
     function pcChiudiSelettore() {
