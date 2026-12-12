@@ -11069,9 +11069,9 @@ return {
             let rebuy = 0;
             let addon = 0;
 
-            // Il costo di un singolo rebuy coincide
-            // con l'ingresso del torneo.
-            const costoSingoloRebuy =
+            // Il costo di una singola operazione
+            // coincide con l'ingresso del torneo.
+            const costoSingolaOperazione =
                 Number(torneo.players[0]?.entry) || 10;
 
             torneo.players.forEach(function(giocatore) {
@@ -11079,15 +11079,18 @@ return {
                 const importoRebuy =
                     Number(giocatore.rebu) || 0;
 
-                // Conta tutte le operazioni di rebuy effettuate.
+                const importoAddon =
+                    Number(giocatore.addon) || 0;
+
+                // Conta tutte le singole operazioni di rebuy.
                 rebuy += Math.round(
-                    importoRebuy / costoSingoloRebuy
+                    importoRebuy / costoSingolaOperazione
                 );
 
-                // È previsto un solo add-on per giocatore.
-                if (Number(giocatore.addon) > 0) {
-                    addon++;
-                }
+                // Conta tutte le singole operazioni di add-on.
+                addon += Math.round(
+                    importoAddon / costoSingolaOperazione
+                );
 
             });
 
@@ -16566,6 +16569,7 @@ if (ordinati[0][1] === 4) {
     }
 
     function pcStatoGiocatore(attivi, board, possibili, indice) {
+
         if (!possibili[indice]) {
             return {
                 classe: "pc-stato-rosso",
@@ -16586,11 +16590,18 @@ if (ordinati[0][1] === 4) {
             }
         });
 
+        // Conta quanti giocatori condividono la miglior mano.
+        const numeroGiocatoriAPariMerito = valutazioni.filter(v =>
+            pcConfronta(v, migliore) === 0
+        ).length;
+
         if (pcConfronta(valutazioni[indice], migliore) === 0) {
             return {
                 classe: "pc-stato-verde",
                 riga: "pc-riga-verde",
-                testo: "IN VANTAGGIO"
+                testo: numeroGiocatoriAPariMerito > 1
+                    ? "IN PARITÀ"
+                    : "IN VANTAGGIO"
             };
         }
 
