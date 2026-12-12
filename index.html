@@ -12607,6 +12607,8 @@ function chiudiPopupGiocatore(event) {
     }
 }
 
+    let giocatoreDaAprireInCronologiaKill = null;
+
     function apriPopupCronologiaKill() {
     const popup = document.getElementById("popup-cronologia-kill");
 
@@ -12616,6 +12618,7 @@ function chiudiPopupGiocatore(event) {
 }
 
 function chiudiPopupCronologiaKill(event) {
+
     if (event && event.target !== event.currentTarget) {
         return;
     }
@@ -12625,10 +12628,61 @@ function chiudiPopupCronologiaKill(event) {
     if (popup) {
         popup.style.display = "none";
     }
+
+    // Annulla l'eventuale giocatore selezionato dal Testa a testa.
+    giocatoreDaAprireInCronologiaKill = null;
 }
 
 function vaiAllaCronologiaKill() {
+
+    // Recupera il giocatore selezionato dal Testa a testa.
+    const nomeGiocatore = giocatoreDaAprireInCronologiaKill;
+
+    // Chiude il pop-up di conferma.
     chiudiPopupCronologiaKill();
+
+    // CASO 1: accesso proveniente dal Testa a testa.
+    if (nomeGiocatore) {
+
+        // Chiude il confronto soltanto dopo la conferma.
+        chiudiPopupTestaATesta();
+
+        // Apre la sezione giocatori.
+        mostraSezione("giocatori");
+
+        setTimeout(function() {
+
+            // Apre il profilo del giocatore selezionato.
+            mostraGiocatore(nomeGiocatore);
+
+            setTimeout(function() {
+
+                const cronologia = document.querySelector(
+                    "#giocatore-dettaglio .cronologia-kill"
+                );
+
+                if (!cronologia) return;
+
+                // Espande automaticamente la cronologia.
+                cronologia.open = true;
+
+                // Scorre fino alla cronologia Kill.
+                setTimeout(function() {
+                    cronologia.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }, 100);
+
+            }, 250);
+
+        }, 220);
+
+        return;
+    }
+
+    // CASO 2: accesso proveniente direttamente dal profilo.
+    // Mantiene il comportamento che già funzionava.
 
     const cronologia = document.querySelector(
         "#giocatore-dettaglio .cronologia-kill"
@@ -12636,10 +12690,8 @@ function vaiAllaCronologiaKill() {
 
     if (!cronologia) return;
 
-    // Espande il riquadro della cronologia kill.
     cronologia.open = true;
 
-    // Scorre fino alla cronologia.
     setTimeout(function() {
         cronologia.scrollIntoView({
             behavior: "smooth",
@@ -12648,26 +12700,14 @@ function vaiAllaCronologiaKill() {
     }, 100);
 }
 
-    function vaiAllaCronologiaKillDaTestaATesta(nome) {
+function vaiAllaCronologiaKillDaTestaATesta(nome) {
 
-    // Chiude il confronto.
-    chiudiPopupTestaATesta();
+    // Memorizza il giocatore selezionato.
+    giocatoreDaAprireInCronologiaKill = nome;
 
-    // Apre la sezione giocatori.
-    mostraSezione("giocatori");
-
-    // Apre il profilo del giocatore selezionato.
-    setTimeout(function() {
-
-        mostraGiocatore(nome);
-
-        // Dopo il caricamento del profilo,
-        // apre il pop-up della cronologia Kill.
-        setTimeout(function() {
-            apriPopupCronologiaKill();
-        }, 220);
-
-    }, 220);
+    // Mostra soltanto il pop-up di conferma.
+    // Il Testa a testa rimane aperto sullo sfondo.
+    apriPopupCronologiaKill();
 
 }
     
