@@ -5762,7 +5762,7 @@ th[onclick]:hover {
     <button type="button" id="pc-mano-casuale">
         🎲 MANO CASUALE
     </button>
-    <p>Distribuisce due carte casuali a tutti i giocatori selezionati.</p>
+<p>Distribuisce due carte casuali a tutti i giocatori impostati, anche senza selezionare i nomi.</p>
 </div>
 
 <div class="pc-sezione-carte">
@@ -9660,13 +9660,32 @@ const catalogoBadge = [
  {id:"priv_home",name:"Casa dolce casa",family:"Onorificenze private",rarity:"Onore",type:"private",desc:"Onorificenza assegnata a Errico Romano per aver ospitato 10 tornei in Villa."},
 {id:"priv_clutcher",name:"THE CLUTCHER",family:"Onorificenze private",rarity:"Onore",type:"private",desc:"Ottenuta perché è IL CLUTCHER"},
     {id:"priv_buyin_fantasma",name:"Pagare per (non) veder cammello",family:"Onorificenze private",rarity:"Onore",type:"private",desc:"Primo giocatore ad aver pagato il buy-in senza presentarsi al torneo. Torneo nel quale ha comunque vinto più mani di Errico"},
+
+    {id:"priv_primo_fuori_podio",name:"Il Primo Fuori dal Podio",family:"Onorificenze private",rarity:"Onore",type:"private",desc:"Primo giocatore della lega a ottenere un premio fuori dal podio nell'ambito di una distribuzione dei premi prevista per il torneo."},
+
+    {id:"priv_fenice",name:"La Fenice",family:"Onorificenze private",rarity:"Onore",type:"private",desc:"Dopo essere sembrato ormai fuori dai giochi, risorge e conquista lo Speciale di Natale, proprio come una fenice."},
 ];
 
 const archivioBadgeManuali = {
     "priv_founder": ["Diego Cavaliere"],
-    "priv_home": ["Errico Romano"],
+
+    "priv_home": [
+        { nome: "Errico Romano", torneo: 21 }
+    ],
+
     "priv_clutcher": ["Francesco Prisco (junior)"],
-    "priv_buyin_fantasma": ["Paolo Giugliano"],
+
+"priv_buyin_fantasma": [
+    { nome: "Paolo Giugliano", torneo: 17 }
+],
+
+    "priv_primo_fuori_podio": [
+        { nome: "Michele Annunziata", torneo: 24 }
+    ],
+
+    "priv_fenice": [
+        { nome: "Daniel Prisco", torneo: 32 }
+    ],
 
     "dark_poker_2": [
         { nome: "Felice Carbone", torneo: 28 }
@@ -10381,7 +10400,9 @@ function mostraDettaglioBadge(nomeGiocatore,id) {
     const lockedDark=b.family==="DARK OPS"&&!sblocco;
     const titolo=lockedDark ? b.name : b.name;
     const descrizione=lockedDark ? "Il requisito è segreto." : (sblocco ? b.desc : b.desc);
-const dataTorneo=(b.family==="Onorificenze private" || (b.family==="DARK OPS" && !sblocco?.torneo)) ? "" : (sblocco&&sblocco.torneo ? "Sbloccato al Torneo "+sblocco.torneo+"." : (sblocco ? "Onorificenza registrata." : ""));
+const dataTorneo = sblocco && sblocco.torneo
+    ? "Sbloccato al Torneo " + sblocco.torneo + "."
+    : (sblocco ? "Data di sblocco non disponibile." : "");
     const popup=document.getElementById("popup-collezione-badge");
     if (!popup) return;
     const famigliaPopup=b.family==="DARK OPS" ? "DARK OPS" : b.family;
@@ -16666,49 +16687,39 @@ if (ordinati[0][1] === 4) {
         return outs;
     }
 
-    function pcStatoGiocatore(attivi, board, possibili, indice) {
+function pcStatoGiocatore(stat, possibili, indice) {
 
-        if (!possibili[indice]) {
-            return {
-                classe: "pc-stato-rosso",
-                riga: "pc-riga-rosso",
-                testo: "DRAWING DEAD"
-            };
-        }
-
-        const valutazioni = attivi.map(g =>
-            pcValutaSette(g.carte.concat(board))
-        );
-
-        let migliore = valutazioni[0];
-
-        valutazioni.forEach(v => {
-            if (pcConfronta(v, migliore) > 0) {
-                migliore = v;
-            }
-        });
-
-        // Conta quanti giocatori condividono la miglior mano.
-        const numeroGiocatoriAPariMerito = valutazioni.filter(v =>
-            pcConfronta(v, migliore) === 0
-        ).length;
-
-        if (pcConfronta(valutazioni[indice], migliore) === 0) {
-            return {
-                classe: "pc-stato-verde",
-                riga: "pc-riga-verde",
-                testo: numeroGiocatoriAPariMerito > 1
-                    ? "IN PARITÀ"
-                    : "IN VANTAGGIO"
-            };
-        }
-
+    if (!possibili[indice]) {
         return {
-            classe: "pc-stato-arancione",
-            riga: "pc-riga-arancione",
-            testo: "ANCORA IN GIOCO"
+            classe: "pc-stato-rosso",
+            riga: "pc-riga-rosso",
+            testo: "DRAWING DEAD"
         };
     }
+
+    // Lo stato viene determinato dall'equity calcolata su tutti gli scenari,
+    // non dalla sola forza della mano in questo momento.
+    const equityMassima = Math.max(...stat.map(g => g.equity));
+    const equityGiocatore = stat[indice].equity;
+
+    const pariMerito = stat.filter(g =>
+        Math.abs(g.equity - equityMassima) < 1e-9
+    ).length;
+
+    if (Math.abs(equityGiocatore - equityMassima) < 1e-9) {
+        return {
+            classe: "pc-stato-verde",
+            riga: "pc-riga-verde",
+            testo: pariMerito > 1 ? "IN PARITÀ" : "IN VANTAGGIO"
+        };
+    }
+
+    return {
+        classe: "pc-stato-arancione",
+        riga: "pc-riga-arancione",
+        testo: "ANCORA IN GIOCO"
+    };
+}
 
     function pcCalcoloEsatto(attivi, board, disponibili, stat, mancanti) {
         let scenari = 0;
@@ -16811,12 +16822,11 @@ if (ordinati[0][1] === 4) {
                 g.carte.concat(board)
             );
 
-            const stato = pcStatoGiocatore(
-                attivi,
-                board,
-                possibili,
-                i
-            );
+const stato = pcStatoGiocatore(
+    stat,
+    possibili,
+    i
+);
 
             return `
                 <tr class="${stato.riga}">
@@ -16842,12 +16852,11 @@ if (ordinati[0][1] === 4) {
                 .map((g, i) => ({
                     giocatore: g,
                     indice: i,
-                    stato: pcStatoGiocatore(
-                        attivi,
-                        board,
-                        possibili,
-                        i
-                    ),
+stato: pcStatoGiocatore(
+    stat,
+    possibili,
+    i
+),
                     outs: outsPerGiocatore[i]
                 }))
                 .filter(elemento =>
@@ -16946,14 +16955,14 @@ function pcPescaCasuale() {
 
 
 // Distribuisce due carte casuali a ogni giocatore selezionato.
+// Distribuisce due carte casuali a tutti i giocatori impostati,
+// anche quando non è stato selezionato alcun nome.
 function pcGeneraManoCasuale() {
     if (pc.calcoloInCorso) return;
 
-    const selezionati = pc.giocatori.filter(g => g.nome);
-
-    if (selezionati.length < 2) {
+    if (pc.giocatori.length < 2) {
         pcMessaggio.textContent =
-            "Seleziona almeno due giocatori prima di distribuire le carte.";
+            "Servono almeno due giocatori per distribuire le carte.";
 
         return;
     }
@@ -16967,8 +16976,8 @@ function pcGeneraManoCasuale() {
     pc.comuni = [null, null, null, null, null];
     pc.morte = [];
 
-    // Distribuzione casuale senza duplicati.
-    for (const giocatore of selezionati) {
+    // Distribuzione casuale senza duplicati a tutti i posti impostati.
+    for (const giocatore of pc.giocatori) {
         giocatore.carte[0] = pcPescaCasuale();
         giocatore.carte[1] = pcPescaCasuale();
 
@@ -16994,16 +17003,16 @@ function pcGeneraManoCasuale() {
 function pcGeneraFlopCasuale() {
     if (pc.calcoloInCorso) return;
 
-    const attivi = pc.giocatori.filter(
-        g => g.nome && !g.fold
-    );
+const attivi = pc.giocatori.filter(
+    g => !g.fold
+);
 
-    if (attivi.length < 2) {
-        pcMessaggio.textContent =
-            "Seleziona almeno due giocatori e distribuisci le loro carte.";
+if (attivi.length < 2) {
+    pcMessaggio.textContent =
+        "Servono almeno due giocatori non foldati.";
 
-        return;
-    }
+    return;
+}
 
     if (attivi.some(g => g.carte.some(carta => !carta))) {
         pcMessaggio.textContent =
