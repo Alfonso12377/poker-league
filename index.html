@@ -12950,13 +12950,14 @@ const dataTorneo = sblocco && sblocco.torneo
         if (!popup || !titolo || !pulsante) return;
     
         titolo.textContent = nome;
-        pulsante.onclick = function() {
-            chiudiPopupGiocatore();
-            mostraSezione("giocatori");
-            setTimeout(function() {
-                mostraGiocatore(nome);
-            }, 210);
-        };
+pulsante.onclick = function() {
+    chiudiPopupGiocatore();
+    chiudiPopupTestaATesta();
+    mostraSezione("giocatori");
+    setTimeout(function() {
+        mostraGiocatore(nome);
+    }, 210);
+};
     
         popup.style.display = "flex";
         ripristinaScrollContenitore(popup);
