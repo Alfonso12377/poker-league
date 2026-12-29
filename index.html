@@ -330,6 +330,29 @@
         bottom: 14px;
         transform: rotate(180deg);
     }
+        /* Cappellino natalizio sulla carta del Torneo 32 */
+.torneo-card .cappellino-natale {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 6;
+    display: block;
+    width: 40px;
+    height: 34px;
+    transform: rotate(12deg);
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.torneo-card .cappellino-natale svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.torneo-card.torneo-natalizio {
+    border-color: #d3a43b;
+}
     
     .torneo-card .indice-glyph,
     .torneo-card .numero-glyph {
@@ -9575,6 +9598,35 @@
                     "prize": 0,
                     "profit": -20
                 }
+                 ]
+        },
+        {
+            "n": 32,
+            "date": "25/12/2026",
+            "venue": "VILLA ROMANO",
+            "players": [
+                { "pos": "1°", "name": "Daniel Prisco", "entry": 10, "rebu": 30, "addon": null, "prize": 290, "profit": 250 },
+                { "pos": "2°", "name": "Alfonso Annunziata", "entry": 10, "rebu": null, "addon": 10, "prize": 240, "profit": 220 },
+                { "pos": "3°", "name": "Domenico Correale", "entry": 10, "rebu": null, "addon": 10, "prize": 90, "profit": 70 },
+                { "pos": "4°", "name": "Emanuele Del Pesce", "entry": 10, "rebu": null, "addon": 10, "prize": 40, "profit": 20 },
+                { "pos": "5°", "name": "Michele Annunziata", "entry": 10, "rebu": null, "addon": 10, "prize": 0, "profit": -20 },
+                { "pos": "6°", "name": "Giuseppe Incarnato", "entry": 10, "rebu": 20, "addon": 10, "prize": 0, "profit": -40 },
+                { "pos": "7°", "name": "Errico Romano", "entry": 10, "rebu": 10, "addon": 10, "prize": 0, "profit": -30 },
+                { "pos": "8°", "name": "Daniele Di Domenico", "entry": 10, "rebu": 10, "addon": 10, "prize": 0, "profit": -30 },
+                { "pos": "9°", "name": "Francesco Ambrosio", "entry": 10, "rebu": null, "addon": 10, "prize": 0, "profit": -20 },
+                { "pos": "10°", "name": "Carlo Sepe", "entry": 10, "rebu": 20, "addon": 10, "prize": 0, "profit": -40 },
+                { "pos": "11°", "name": "Vincenzo Casillo", "entry": 10, "rebu": 10, "addon": 10, "prize": 0, "profit": -30 },
+                { "pos": "12°", "name": "Sabato Tarantino", "entry": 10, "rebu": 10, "addon": 10, "prize": 0, "profit": -30 },
+                { "pos": "13°", "name": "Felice Carbone", "entry": 10, "rebu": 20, "addon": 10, "prize": 0, "profit": -40 },
+                { "pos": "14°", "name": "Pasquale Incarnato", "entry": 10, "rebu": null, "addon": 10, "prize": 0, "profit": -20 },
+                { "pos": "15°", "name": "Paolo Giugliano", "entry": 10, "rebu": 10, "addon": 10, "prize": 0, "profit": -30 },
+                { "pos": "16°", "name": "Francesco Prisco (junior)", "entry": 10, "rebu": null, "addon": 10, "prize": 0, "profit": -20 },
+                { "pos": "17°", "name": "Asia Tecchia", "entry": 10, "rebu": 10, "addon": 10, "prize": 0, "profit": -30 },
+                { "pos": "18°", "name": "Remigio Franzese", "entry": 10, "rebu": null, "addon": 10, "prize": 0, "profit": -20 },
+                { "pos": "19°", "name": "Matteo Annunziata", "entry": 10, "rebu": 20, "addon": 10, "prize": 0, "profit": -40 },
+                { "pos": "20°", "name": "Emanuele Granato", "entry": 10, "rebu": 20, "addon": 10, "prize": 0, "profit": -40 },
+                { "pos": "21°", "name": "Diego Cavaliere", "entry": 10, "rebu": 30, "addon": null, "prize": 0, "profit": -40 },
+                { "pos": "22°", "name": "Umberto Romano", "entry": 10, "rebu": 30, "addon": null, "prize": 0, "profit": -40 }
             ]
         }
     ];
@@ -9953,6 +10005,56 @@
                     { eliminatore: "Errico Romano", eliminato: "Carlo Sepe" },
                     { eliminatore: "Errico Romano", eliminato: "Daniel Prisco" }
                 ]
+            },
+                        32: {
+                eliminazioni: [
+                    { eliminatore: "Alfonso Annunziata", eliminato: "Errico Romano" },
+                    { eliminatore: "Alfonso Annunziata", eliminato: "Umberto Romano" },
+                    { eliminatore: "Alfonso Annunziata", eliminato: "Carlo Sepe" },
+                    { eliminatore: "Domenico Correale", eliminato: "Daniel Prisco" },
+                    { eliminatore: "Francesco Ambrosio", eliminato: "Felice Carbone" },
+                    { eliminatore: "Felice Carbone", eliminato: "Giuseppe Incarnato" },
+                    { eliminatore: "Asia Tecchia", eliminato: "Daniele Di Domenico" },
+                    { eliminatore: "Remigio Franzese", eliminato: "Diego Cavaliere" },
+                    { eliminatore: "Emanuele Del Pesce", eliminato: "Paolo Giugliano" },
+                    { eliminatore: "Errico Romano", eliminato: "Carlo Sepe" },
+                    { eliminatore: "Carlo Sepe", eliminato: "Umberto Romano" },
+                    { eliminatore: "Pasquale Incarnato", eliminato: "Daniel Prisco" },
+                    { eliminatore: "Remigio Franzese", eliminato: "Diego Cavaliere" },
+                    { eliminatore: "Remigio Franzese", eliminato: "Diego Cavaliere" },
+                    { eliminatore: "Errico Romano", eliminato: "Sabato Tarantino" },
+                    { eliminatore: "Errico Romano", eliminato: "Emanuele Granato" },
+                    { eliminatore: "Errico Romano", eliminato: "Matteo Annunziata" },
+                    { eliminatore: "Remigio Franzese", eliminato: "Daniel Prisco" },
+                    { eliminatore: "Francesco Ambrosio", eliminato: "Vincenzo Casillo" },
+                    { eliminatore: "Francesco Ambrosio", eliminato: "Felice Carbone" },
+                    { eliminatore: "Sabato Tarantino", eliminato: "Umberto Romano" },
+                    { eliminatore: "Francesco Ambrosio", eliminato: "Giuseppe Incarnato" },
+                    { eliminatore: "Pasquale Incarnato", eliminato: "Asia Tecchia" },
+                    { eliminatore: "Alfonso Annunziata", eliminato: "Matteo Annunziata" },
+                    { eliminatore: "Carlo Sepe", eliminato: "Emanuele Granato" },
+                    { eliminatore: "Sabato Tarantino", eliminato: "Umberto Romano" },
+                    { eliminatore: "Pasquale Incarnato", eliminato: "Diego Cavaliere" },
+                    { eliminatore: "Carlo Sepe", eliminato: "Emanuele Granato" },
+                    { eliminatore: "Carlo Sepe", eliminato: "Matteo Annunziata" },
+                    { eliminatore: "Daniele Di Domenico", eliminato: "Remigio Franzese" },
+                    { eliminatore: "Daniel Prisco", eliminato: "Asia Tecchia" },
+                    { eliminatore: "Domenico Correale", eliminato: "Francesco Prisco (junior)" },
+                    { eliminatore: "Sabato Tarantino", eliminato: "Paolo Giugliano" },
+                    { eliminatore: "Alfonso Annunziata", eliminato: "Pasquale Incarnato" },
+                    { eliminatore: "Giuseppe Incarnato", eliminato: "Felice Carbone" },
+                    { eliminatore: "Michele Annunziata", eliminato: "Sabato Tarantino" },
+                    { eliminatore: "Daniele Di Domenico", eliminato: "Vincenzo Casillo" },
+                    { eliminatore: "Alfonso Annunziata", eliminato: "Carlo Sepe" },
+                    { eliminatore: "Daniel Prisco", eliminato: "Francesco Ambrosio" },
+                    { eliminatore: "Daniel Prisco", eliminato: "Daniele Di Domenico" },
+                    { eliminatore: "Daniel Prisco", eliminato: "Errico Romano" },
+                    { eliminatore: "Alfonso Annunziata", eliminato: "Giuseppe Incarnato" },
+                    { eliminatore: "Daniel Prisco", eliminato: "Michele Annunziata" },
+                    { eliminatore: "Daniel Prisco", eliminato: "Emanuele Del Pesce" },
+                    { eliminatore: "Daniel Prisco", eliminato: "Domenico Correale" }
+                ],
+                nota: "Premio Finale Diviso"
             }
         };
     
@@ -14287,6 +14389,7 @@ const dataTorneo = sblocco && sblocco.torneo
     
         contenitore.innerHTML = datiTornei.map(function(torneo) {
             const indice = torneo.n - 1;
+            const specialeNatale = torneo.n === 32;
             const indiceSeme = indice % 4;
             const indiceValore = Math.floor(indice / 4) % 13;
             const seme = semiCarte[indiceSeme];
@@ -14298,10 +14401,25 @@ const dataTorneo = sblocco && sblocco.torneo
     
             return `
                 <button
-                    class="torneo-card ${cartaRossa ? "carta-rossa" : ""}"
+class="torneo-card ${cartaRossa ? "carta-rossa" : ""} ${specialeNatale ? "torneo-natalizio" : ""}"
                     onclick="mostraTorneo(${torneo.n})"
-                    aria-label="Torneo ${torneo.n}"
+aria-label="${specialeNatale ? "Torneo 32 - Speciale di Natale" : "Torneo " + torneo.n}"
                 >
+                                    ${specialeNatale ? `
+                        <span class="cappellino-natale" aria-hidden="true">
+                            <svg viewBox="0 0 48 40" focusable="false">
+                                <path
+                                    d="M6 28 C12 17 21 7 34 4 C31 14 35 21 43 25 L43 30 C30 27 17 28 6 34 Z"
+                                    fill="#c91d2e"
+                                />
+                                <path
+                                    d="M6 27 C17 23 31 23 44 27 L44 33 C31 29 17 30 6 34 Z"
+                                    fill="#ffffff"
+                                />
+                                <circle cx="34" cy="5" r="5.5" fill="#ffffff" />
+                            </svg>
+                        </span>
+                    ` : ""}
                     <div class="carta-angolo carta-angolo-alto">
                         <img class="copag-glyph copag-rank" src="${rankSrc}" alt="">
                         <img class="copag-glyph copag-suit" src="${suitSrc}" alt="">
@@ -15032,6 +15150,8 @@ const dataTorneo = sblocco && sblocco.torneo
             if (!torneo) {
                 return;
             }
+        const titoloSpecialeNatale =
+    torneo.n === 32 ? " (Speciale di Natale)" : "";
     
             const premiTotali = torneo.players.reduce(function(totale, giocatore) {
                 return totale + (Number(giocatore.prize) || 0);
@@ -15055,7 +15175,7 @@ const dataTorneo = sblocco && sblocco.torneo
                         ← Torna ai tornei
                     </button>
     
-                    <h2>Torneo ${torneo.n}</h2>
+<h2>Torneo ${torneo.n}${titoloSpecialeNatale}</h2>
     
                     <div class="torneo-info">
                         <div>
@@ -15117,7 +15237,7 @@ const dataTorneo = sblocco && sblocco.torneo
                         ← Torna ai tornei
                     </button>
     
-                    <h2>Torneo ${torneo.n}</h2>
+<h2>Torneo ${torneo.n}${titoloSpecialeNatale}</h2>
     
     <div class="vincitore-torneo">
         🏆
